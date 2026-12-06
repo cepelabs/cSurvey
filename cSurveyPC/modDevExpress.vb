@@ -465,7 +465,7 @@ Public Module modDevExpress
     <Extension>
     Public Sub ExportToCSV(Grid As DevExpress.XtraVerticalGrid.VGridControl, Filename As String)
         Dim oOptions As New CsvHelper.CsvWriterOptions With {.Separator = ";"c}
-        Using oTW As New IO.StreamWriter(Filename)
+        Using oTW As New IO.StreamWriter(Filename, False, New UTF8Encoding(True))
             Using oCsvWriter As CsvHelper.CsvWriter = CsvHelper.CsvWriter.Create(oTW, oOptions, leaveOpen:=True)
                 For Each oRow As BaseRow In Grid.Rows
                     Dim sValue As String = If(oRow.Properties.Value Is Nothing, "", oRow.Properties.Value.ToString())

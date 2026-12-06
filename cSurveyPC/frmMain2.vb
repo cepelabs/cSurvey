@@ -12124,7 +12124,7 @@ Friend Class frmMain2
 
                                     Dim oNewSegment As cSegment = New cSegment(oSurvey, oFile, oXMLParent.ChildNodes(0))
                                     Dim iFindDuplicateMode As Integer = frmIS.cbocSurveyImportDuplicatesMode.SelectedIndex
-                                    Dim bIsDuplicated As Boolean
+                                    Dim bIsDuplicated As Boolean = False
 
                                     Dim oOldSegment As cSegment = Nothing
                                     If (iFindDuplicateMode = 0 AndAlso oSurvey.Segments.Contains(oNewSegment.ID)) Then

@@ -1117,14 +1117,19 @@ Friend Class frmMain2
             If Not SaveAsCopy Then
                 sFilename = sSaveFilename
             End If
-            If (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
+            If Not SaveAsCopy AndAlso (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
                 Call UIHelpers.cRecentsHelper.AppendTo(sFilename, "Recent", oRecents, btnLoad)
             End If
             'save current workarea...
-            Call pSurveySaveCurrentWorkarea()
+            If Not SaveAsCopy Then
+                Call pSurveySaveCurrentWorkarea()
+            End If
             'and the file...
             Call oSurvey.SaveTo(sSaveFilename, Options)
-            sLastHash = pSurveyGetHash()
+            'a copy (autosave backup, template) does not save the current file: keep its modified state
+            If Not SaveAsCopy Then
+                sLastHash = pSurveyGetHash()
+            End If
 
             If bHistory And oSurvey.Properties.HistoryEnabled And (bHistoryCreateOnSave Or bHistoryWebCreateOnSave) Then
                 If (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
@@ -1133,7 +1138,9 @@ Friend Class frmMain2
             End If
             Call pStatusProgress(0, String.Format(GetLocalizedString("main.textpart46"), sSaveFilename))
 
-            Call pSurveyCaption()
+            If Not SaveAsCopy Then
+                Call pSurveyCaption()
+            End If
             Call oMousePointer.Pop()
 
             bDisabledAutosaveEvent = False

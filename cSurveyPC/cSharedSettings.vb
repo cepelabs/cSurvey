@@ -53,6 +53,12 @@ Namespace cSurvey
             Next
         End Sub
 
+        Friend Function Clone() As cSharedSettings
+            Dim oCopy As cSharedSettings = DirectCast(MemberwiseClone(), cSharedSettings)
+            oCopy.oItems = New Dictionary(Of String, String)(oItems, oItems.Comparer)
+            Return oCopy
+        End Function
+
         Friend Overridable Function SaveTo(ByVal File As cFile, ByVal Document As XmlDocument, ByVal Parent As XmlElement) As XmlElement
             Dim oXMLSharedSettings As XmlElement = Document.CreateElement("sharedsettings")
             Dim oXMLValues As XmlElement = Document.CreateElement("values")

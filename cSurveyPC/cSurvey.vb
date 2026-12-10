@@ -1778,7 +1778,7 @@ Namespace cSurvey
         '    End Try
         'End Function
 
-        Private Sub pSaveTo(ByVal File As cFile, ByVal Document As XmlDocument, Options As SaveOptionsEnum)
+        Private Sub pSaveTo(ByVal File As cFile, ByVal Document As XmlDocument, Options As SaveOptionsEnum, Optional SharedSettings As cSharedSettings = Nothing)
             Dim sTextPart1 As String = modMain.GetLocalizedString("csurvey.textpart1")
 
             Dim bSilent As Boolean = (Options And cSurvey.SaveOptionsEnum.Silent) = 0
@@ -1848,7 +1848,8 @@ Namespace cSurvey
 
             Call oLinkedSurveys.SaveTo(File, Document, oXmlRoot, Options)
 
-            If oSharedSettings.Count <> 0 Then Call oSharedSettings.SaveTo(File, Document, oXmlRoot)
+            Dim oSettings As cSharedSettings = If(SharedSettings, oSharedSettings)
+            If oSettings.Count <> 0 Then Call oSettings.SaveTo(File, Document, oXmlRoot)
 
             Call oSurface.SaveTo(File, Document, oXmlRoot)
 
@@ -1873,10 +1874,14 @@ Namespace cSurvey
         End Sub
 
         Public Sub SaveTo(ByVal Filename As String, Optional Options As SaveOptionsEnum = SaveOptionsEnum.None)
+            Call SaveTo(Filename, Options, Nothing)
+        End Sub
+
+        Friend Sub SaveTo(ByVal Filename As String, Options As SaveOptionsEnum, SharedSettings As cSharedSettings)
             Dim iFileFormat As cFile.FileFormatEnum = cFile.FileFormatEnum.CSZ
             If IO.Path.GetExtension(Filename).ToLower = ".csx" Then iFileFormat = cFile.FileFormatEnum.CSX
             Using oFile As cFile = New cFile(iFileFormat, Filename)
-                Call pSaveTo(oFile, oFile.Document, Options)
+                Call pSaveTo(oFile, oFile.Document, Options, SharedSettings)
                 Call oFile.Save()
             End Using
         End Sub

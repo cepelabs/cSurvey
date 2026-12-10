@@ -1091,7 +1091,7 @@ Friend Class frmMain2
         Call pSurveyFillCaveBranchList(CType(btnMainCaveList.EditValue, cCaveInfo), btnMainCaveBranchList)
     End Sub
 
-    Private Function pSurveySave(Optional ByVal Filename As String = "", Optional ByVal SaveAsCopy As Boolean = False, Optional Options As cSurvey.cSurvey.SaveOptionsEnum = cSurvey.cSurvey.SaveOptionsEnum.None) As Boolean
+    Private Function pSurveySave(Optional ByVal Filename As String = "", Optional ByVal SaveAsCopy As Boolean = False, Optional Options As cSurvey.cSurvey.SaveOptionsEnum = cSurvey.cSurvey.SaveOptionsEnum.None, Optional SaveCurrentWorkareaInCopy As Boolean = False) As Boolean
         Call pSurveyEndEdit()
 
         Dim sSaveFilename As String = Filename
@@ -1117,14 +1117,23 @@ Friend Class frmMain2
             If Not SaveAsCopy Then
                 sFilename = sSaveFilename
             End If
-            If (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
+            If Not SaveAsCopy AndAlso (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
                 Call UIHelpers.cRecentsHelper.AppendTo(sFilename, "Recent", oRecents, btnLoad)
             End If
-            'save current workarea...
-            Call pSurveySaveCurrentWorkarea()
-            'and the file...
-            Call oSurvey.SaveTo(sSaveFilename, Options)
-            sLastHash = pSurveyGetHash()
+            Dim oCopySettings As cSharedSettings = Nothing
+            If Not SaveAsCopy Then
+                Call pSurveySaveCurrentWorkarea(oSurvey.SharedSettings, oPaintInfo)
+            ElseIf SaveCurrentWorkareaInCopy Then
+                oCopySettings = oSurvey.SharedSettings.Clone()
+                'An empty session selection must also be reflected in the template.
+                Call oCopySettings.SetValue("selectedsession", Nothing)
+                Call pSurveySaveCurrentWorkarea(oCopySettings, DirectCast(oPaintInfo.Clone(), sPaintInfo()))
+            End If
+            Call oSurvey.SaveTo(sSaveFilename, Options, oCopySettings)
+            'a copy (autosave backup, template) does not save the current file: keep its modified state
+            If Not SaveAsCopy Then
+                sLastHash = pSurveyGetHash()
+            End If
 
             If bHistory And oSurvey.Properties.HistoryEnabled And (bHistoryCreateOnSave Or bHistoryWebCreateOnSave) Then
                 If (Options And cSurvey.cSurvey.SaveOptionsEnum.NoHistory) <> cSurvey.cSurvey.SaveOptionsEnum.NoHistory Then
@@ -1133,7 +1142,9 @@ Friend Class frmMain2
             End If
             Call pStatusProgress(0, String.Format(GetLocalizedString("main.textpart46"), sSaveFilename))
 
-            Call pSurveyCaption()
+            If Not SaveAsCopy Then
+                Call pSurveyCaption()
+            End If
             Call oMousePointer.Pop()
 
             bDisabledAutosaveEvent = False
@@ -8689,18 +8700,18 @@ Friend Class frmMain2
         bDisabledCaveBranchChangeEvent = False
     End Sub
 
-    Private Sub pSurveySaveCurrentWorkarea()
-        Call oSurvey.SharedSettings.SetValue("plan.selectedcave", oPlanTools.CurrentCave)
-        Call oSurvey.SharedSettings.SetValue("plan.selectedcavebranch", oPlanTools.CurrentBranch)
-        Call oSurvey.SharedSettings.SetValue("profile.selectedcave", oProfileTools.CurrentCave)
-        Call oSurvey.SharedSettings.SetValue("profile.selectedcavebranch", oProfileTools.CurrentBranch)
-        Call oSurvey.SharedSettings.SetValue("threed.selectedcave", o3DTools.CurrentCave)
-        Call oSurvey.SharedSettings.SetValue("threed.selectedcavebranch", o3DTools.CurrentBranch)
+    Private Sub pSurveySaveCurrentWorkarea(Settings As cSharedSettings, PaintInfo As sPaintInfo())
+        Call Settings.SetValue("plan.selectedcave", oPlanTools.CurrentCave)
+        Call Settings.SetValue("plan.selectedcavebranch", oPlanTools.CurrentBranch)
+        Call Settings.SetValue("profile.selectedcave", oProfileTools.CurrentCave)
+        Call Settings.SetValue("profile.selectedcavebranch", oProfileTools.CurrentBranch)
+        Call Settings.SetValue("threed.selectedcave", o3DTools.CurrentCave)
+        Call Settings.SetValue("threed.selectedcavebranch", o3DTools.CurrentBranch)
 
         If btnMainSessionList.EditValue IsNot Nothing Then
             Dim sSelectedSessiondID As String = DirectCast(btnMainSessionList.EditValue, cSession).ID
             If sSelectedSessiondID <> "" Then
-                Call oSurvey.SharedSettings.SetValue("selectedsession", sSelectedSessiondID)
+                Call Settings.SetValue("selectedsession", sSelectedSessiondID)
             End If
         End If
 
@@ -8711,21 +8722,20 @@ Friend Class frmMain2
             iCurrentDesignType = oCurrentDesign.Type
         End If
         If iCurrentDesignType >= 0 Then
-            Call oPaintInfo(oCurrentDesign.Type).Backup(oPaintTranslation, sPaintZoom)
+            Call PaintInfo(oCurrentDesign.Type).Backup(oPaintTranslation, sPaintZoom)
         End If
 
-        Call oSurvey.SharedSettings.SetValue("paintinfo", 1)
-        Call oSurvey.SharedSettings.SetValue("plan.paintinfo.zoom", modNumbers.NumberToString(oPaintInfo(0).PaintZoom, "0.000"))
-        Call oSurvey.SharedSettings.SetValue("plan.paintinfo.translation.x", modNumbers.NumberToString(oPaintInfo(0).PaintTranslation.X, "0.000"))
-        Call oSurvey.SharedSettings.SetValue("plan.paintinfo.translation.y", modNumbers.NumberToString(oPaintInfo(0).PaintTranslation.Y, "0.000"))
+        Call Settings.SetValue("paintinfo", 1)
+        Call Settings.SetValue("plan.paintinfo.zoom", modNumbers.NumberToString(PaintInfo(0).PaintZoom, "0.000"))
+        Call Settings.SetValue("plan.paintinfo.translation.x", modNumbers.NumberToString(PaintInfo(0).PaintTranslation.X, "0.000"))
+        Call Settings.SetValue("plan.paintinfo.translation.y", modNumbers.NumberToString(PaintInfo(0).PaintTranslation.Y, "0.000"))
 
-        Call oSurvey.SharedSettings.SetValue("profile.paintinfo.zoom", modNumbers.NumberToString(oPaintInfo(1).PaintZoom, "0.000"))
-        Call oSurvey.SharedSettings.SetValue("profile.paintinfo.translation.x", modNumbers.NumberToString(oPaintInfo(1).PaintTranslation.X, "0.000"))
-        Call oSurvey.SharedSettings.SetValue("profile.paintinfo.translation.y", modNumbers.NumberToString(oPaintInfo(1).PaintTranslation.Y, "0.000"))
+        Call Settings.SetValue("profile.paintinfo.zoom", modNumbers.NumberToString(PaintInfo(1).PaintZoom, "0.000"))
+        Call Settings.SetValue("profile.paintinfo.translation.x", modNumbers.NumberToString(PaintInfo(1).PaintTranslation.X, "0.000"))
+        Call Settings.SetValue("profile.paintinfo.translation.y", modNumbers.NumberToString(PaintInfo(1).PaintTranslation.Y, "0.000"))
 
-        'Call oSurvey.SharedSettings.SetValue("gridcolor", 1)
-        Call oSurvey.SharedSettings.SetValue("gridcolorby", iGridSegmentColorBy)
-        Call oSurvey.SharedSettings.SetValue("stationgridcolor", iGridTrigpointColorBy)
+        Call Settings.SetValue("gridcolorby", iGridSegmentColorBy)
+        Call Settings.SetValue("stationgridcolor", iGridTrigpointColorBy)
     End Sub
 
     Private Sub pTrigpointsTrigPointRename()
@@ -16616,7 +16626,7 @@ Friend Class frmMain2
             With frmT
                 If .ShowDialog(Me) = DialogResult.OK Then
                     Dim sTemplateFilename As String = IO.Path.Combine(oTemplates.TemplatePath, frmT.txtName.Text) & ".csz"
-                    Call pSurveySave(sTemplateFilename, True, cSurvey.cSurvey.SaveOptionsEnum.NoHistory Or cSurvey.cSurvey.SaveOptionsEnum.Silent)
+                    Call pSurveySave(sTemplateFilename, True, cSurvey.cSurvey.SaveOptionsEnum.NoHistory Or cSurvey.cSurvey.SaveOptionsEnum.Silent, SaveCurrentWorkareaInCopy:=True)
                 End If
                 'always enumerate cause default could be changed...
                 Call oTemplates.Refresh()

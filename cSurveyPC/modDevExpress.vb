@@ -465,16 +465,21 @@ Public Module modDevExpress
     <Extension>
     Public Sub ExportToCSV(Grid As DevExpress.XtraVerticalGrid.VGridControl, Filename As String)
         Dim oOptions As New CsvHelper.CsvWriterOptions With {.Separator = ";"c}
-        Using oTW As New IO.StreamWriter(Filename)
+        Using oTW As New IO.StreamWriter(Filename, False, New UTF8Encoding(True))
             Using oCsvWriter As CsvHelper.CsvWriter = CsvHelper.CsvWriter.Create(oTW, oOptions, leaveOpen:=True)
-                For Each oRow As BaseRow In Grid.Rows
-                    Dim sValue As String = If(oRow.Properties.Value Is Nothing, "", oRow.Properties.Value.ToString())
-                    Call oCsvWriter.WriteField(oRow.Properties.Caption)
-                    Call oCsvWriter.WriteField(sValue)
-                    Call oCsvWriter.EndRecord()
-                Next
+                Call pExportRowsToCSV(Grid.Rows, oCsvWriter)
             End Using
         End Using
+    End Sub
+
+    Private Sub pExportRowsToCSV(Rows As VGridRows, Writer As CsvHelper.CsvWriter)
+        For Each oRow As BaseRow In Rows
+            Dim sValue As String = If(oRow.Properties.Value Is Nothing, "", oRow.Properties.Value.ToString())
+            Call Writer.WriteField(oRow.Properties.Caption)
+            Call Writer.WriteField(sValue)
+            Call Writer.EndRecord()
+            Call pExportRowsToCSV(oRow.ChildRows, Writer)
+        Next
     End Sub
 
     <Extension>

@@ -805,7 +805,13 @@ Friend Class frmMain2
                             bDisableSegmentsChangeEvent.Push()
                             bDisableTrigpointsChangeEvent.Push()
 
-                            oResult = oSurvey.Load(Filename)
+                            Try
+                                oResult = oSurvey.Load(Filename)
+                            Catch ex As Exception
+                                Call pLogAdd(ex)
+                                Call pSurveyProgress("load", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.End, 0, "")
+                                oResult = New cSurvey.cActionResult(False, "survey.load", ex)
+                            End Try
 
                             bDisabledCaveBranchChangeEvent = False
                             bDisabledObjectPropertyEvent = False
@@ -870,6 +876,10 @@ Friend Class frmMain2
                                 If oCurrentOptions.HighlightCurrentCave AndAlso oCurrentOptions.HighlightSegmentsAndTrigpoints Then Call pSurveySegmentsAndTrigpointVisibility()
                             Else
                                 Call UIHelpers.Dialogs.Msgbox(String.Format(GetLocalizedString("main.warning19"), oResult.Exception.Message), MsgBoxStyle.Critical Or MsgBoxStyle.OkOnly, GetLocalizedString("main.warningtitle"))
+                                'the previous survey has already been replaced: start a new unnamed survey, so a later save cannot overwrite the previous file with an empty or partial survey...
+                                sFilename = ""
+                                sLastHash = ""
+                                Call pSurveyNew()
                             End If
                             bDisabledAutosaveEvent = False
                             If oResult.Result Then

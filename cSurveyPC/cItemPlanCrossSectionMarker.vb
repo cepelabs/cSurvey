@@ -934,7 +934,7 @@ Namespace cSurvey.Design.Items
                     Call oItem.SetAttribute("textsizeenabled", "1")
                     If iTextSize <> cIItemSizable.SizeEnum.Default Then Call oItem.SetAttribute("textsize", iTextSize)
                 End If
-                If bTextShow Then Call oItem.SetAttribute("textshow", "1")
+                Call oItem.SetAttribute("textshow", IIf(bTextShow, "1", "0"))
                 If iTextRotateMode <> cIItemRotable.RotateModeEnum.Fixed Then
                     Call oItem.SetAttribute("textrotatemode", iTextRotateMode)
                 End If
@@ -944,8 +944,8 @@ Namespace cSurvey.Design.Items
                     If iArrowSize <> cIItemSizable.SizeEnum.Default Then Call oItem.SetAttribute("arrowsize", iArrowSize)
                 End If
 
+                Call oItem.SetAttribute("plandeltaenabled", IIf(bPlanDeltaAngleEnabled, "1", "0"))
                 If bPlanDeltaAngleEnabled Then
-                    Call oItem.SetAttribute("plandeltaenabled", "1")
                     If sPlanDeltaAngle <> 0 Then Call oItem.SetAttribute("plandelta", modNumbers.NumberToString(sPlanDeltaAngle))
                 End If
                 If iPlanAlignment <> 0 Then Call oItem.SetAttribute("planalign", iPlanAlignment)

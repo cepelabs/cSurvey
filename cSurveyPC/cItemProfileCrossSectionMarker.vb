@@ -888,7 +888,7 @@ Namespace cSurvey.Design.Items
                     Call oItem.SetAttribute("textsizeenabled", "1")
                     If iTextSize <> cIItemSizable.SizeEnum.Default Then Call oItem.SetAttribute("textsize", iTextSize)
                 End If
-                If bTextShow Then Call oItem.SetAttribute("textshow", "1")
+                Call oItem.SetAttribute("textshow", IIf(bTextShow, "1", "0"))
                 If iTextRotateMode <> cIItemRotable.RotateModeEnum.Fixed Then
                     Call oItem.SetAttribute("textrotatemode", iTextRotateMode)
                 End If

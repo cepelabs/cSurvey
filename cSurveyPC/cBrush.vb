@@ -3112,6 +3112,11 @@ Namespace cSurvey.Design
                     'user pen are saved in pens collection
                     Dim sID As String = item.GetAttribute("id")
                     oBaseBrush = oSurvey.Brushes.FromID(sID)
+                    If oBaseBrush Is Nothing Then
+                        'user brush not found (deleted, or not copied with the item): use the default brush of a new item
+                        oBaseBrush = New cCustomBrush(oSurvey)
+                        Call oSurvey.RaiseOnLogEvent(cSurvey.LogEntryType.Warning, "user brush [" & sID & "] not found, replaced with a default brush")
+                    End If
                 Else
                     oBaseBrush = oSurvey.Brushes.FromType(iType)
                 End If

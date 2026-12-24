@@ -618,10 +618,12 @@ Namespace cSurvey.Design
                 End If
             End If
             If HaveBrush Then
-                If modXML.ChildElementExist(Item, "custombrush") Then
-                    Dim sID As String = Item("custombrush")("brush").GetAttribute("id")
+                'older versions put this node on the clipboard as "customprush"
+                Dim sCustomBrushNode As String = If(modXML.ChildElementExist(Item, "customprush"), "customprush", "custombrush")
+                If modXML.ChildElementExist(Item, sCustomBrushNode) Then
+                    Dim sID As String = Item(sCustomBrushNode)("brush").GetAttribute("id")
                     If Not oSurvey.Brushes.ContainsID(sID) Then
-                        Dim oItemCustomBrush As cCustomBrush = New cCustomBrush(oSurvey, File, Item("custombrush")("brush"))
+                        Dim oItemCustomBrush As cCustomBrush = New cCustomBrush(oSurvey, File, Item(sCustomBrushNode)("brush"))
                         oSurvey.Brushes.Add(oItemCustomBrush)
                     End If
                 End If
@@ -694,7 +696,7 @@ Namespace cSurvey.Design
                 If Options And cSurvey.SaveOptionsEnum.ForClipboard OrElse Options And cSurvey.SaveOptionsEnum.ForImport Then
                     If oBrush.Type = cBrush.BrushTypeEnum.User Then
                         'brush have to be saved in a special node
-                        Dim oXMLCustomBrush As XmlElement = Document.CreateElement("customprush")
+                        Dim oXMLCustomBrush As XmlElement = Document.CreateElement("custombrush")
                         Dim oXMLPen As XmlElement = oBrush.GetBaseBrush.SaveTo(File, Document, oXMLCustomBrush, Options)
                         Call oXmlItem.AppendChild(oXMLCustomBrush)
                     End If

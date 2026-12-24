@@ -2487,7 +2487,7 @@ Module modExport
                                     Call oSB.AppendLine(NumberToString(oPoint.X, sPointFormat) & " " & NumberToString(oPoint.Y, sPointFormat))
                                     Call pTherionAppendPointMark(oSB, oNewSequence(0), sID, oPointsJoins)
 
-                                    For i As Integer = 1 To oNewSequence.Count - 4 Step 3
+                                    For i As Integer = 1 To oNewSequence.Count - 3 Step 3
                                         'For i As Integer = 1 To oNewSequence.Count - 1 Step 3
                                         oPoint = pTherionGetPoint(oNewSequence(i), oTraslation, sScale)
                                         Call oPoints.Add(oPoint)

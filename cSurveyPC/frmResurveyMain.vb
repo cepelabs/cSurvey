@@ -212,11 +212,11 @@ Friend Class frmResurveyMain
         If Filename <> "" Then
             Cursor = Cursors.WaitCursor
 
-            sFilename = Filename
+            Call cSurvey.UIHelpers.cRecentsHelper.AppendTo(Filename, "Resurvey.Recent", oRecents, btnLoad)
 
-            Call cSurvey.UIHelpers.cRecentsHelper.AppendTo(sFilename, "Resurvey.Recent", oRecents, btnLoad)
-
-            Dim oFile As cResurvey.cFile = New cResurvey.cFile(sFilename)
+            Dim oFile As cResurvey.cFile = New cResurvey.cFile(Filename)
+            'until the load is complete the window points at no file: if loading fails halfway, Save asks for a name instead of overwriting the file that failed or the previous one
+            sFilename = ""
 
             Dim oXML As XmlDocument = oFile.Document
             Dim oXMLRoot As XmlElement = oXML.Item("cresurvey")
@@ -237,12 +237,12 @@ Friend Class frmResurveyMain
 
             Call pSetCalculateMode()
 
-            Text = "cResurvey - " & sFilename
+            Text = "cResurvey - " & Filename
 
             sPlanZoom = 1
             sProfileZoom = 1
             If oFile.FileFormat = cFile.FileFormatEnum.CRSX Then
-                Dim sBasepath As String = Path.GetDirectoryName(sFilename)
+                Dim sBasepath As String = Path.GetDirectoryName(Filename)
                 sPlanImage = oXMLRoot.GetAttribute("planimage")
                 If sPlanImage <> "" Then
                     Try
@@ -390,6 +390,8 @@ Friend Class frmResurveyMain
             Call gridviewStations_FocusedRowChanged(Nothing, Nothing)
             Call pChangeCurrentProjection()
             Call pPerformPaint()
+
+            sFilename = Filename
 
             Return True
         Else
@@ -3177,11 +3179,11 @@ Friend Class frmResurveyMain
             .Filter = GetLocalizedString("resurvey.filetypeCSV") & " (*.CSV)|*.CSV|" & GetLocalizedString("resurvey.filetypeTXT") & " (*.TXT)|*.TXT"
             .FilterIndex = 1
             If .ShowDialog = Windows.Forms.DialogResult.OK Then
-                sFilename = .FileName
-                Select Case Path.GetExtension(sFilename).ToLower
+                Dim sExportFilename As String = .FileName
+                Select Case Path.GetExtension(sExportFilename).ToLower
                     Case ".txt"
-                        Dim fi As FileInfo = New FileInfo(sFilename)
-                        Using oSw As StreamWriter = My.Computer.FileSystem.OpenTextFileWriter(sFilename, False)
+                        Dim fi As FileInfo = New FileInfo(sExportFilename)
+                        Using oSw As StreamWriter = My.Computer.FileSystem.OpenTextFileWriter(sExportFilename, False)
                             For Each oShot As cResurvey.cShot In oShots
                                 Call oSw.Write(oShot.From & vbTab)
                                 Call oSw.Write(oShot.[To] & vbTab)
@@ -3193,8 +3195,8 @@ Friend Class frmResurveyMain
                             Call oSw.Close()
                         End Using
                     Case ".csv"
-                        Dim fi As FileInfo = New FileInfo(sFilename)
-                        Using oSw As StreamWriter = My.Computer.FileSystem.OpenTextFileWriter(sFilename, False)
+                        Dim fi As FileInfo = New FileInfo(sExportFilename)
+                        Using oSw As StreamWriter = My.Computer.FileSystem.OpenTextFileWriter(sExportFilename, False)
                             For Each oShot As cResurvey.cShot In oShots
                                 Call oSw.Write(Chr(34) & oShot.From & Chr(34) & ";")
                                 Call oSw.Write(Chr(34) & oShot.[To] & Chr(34) & ";")

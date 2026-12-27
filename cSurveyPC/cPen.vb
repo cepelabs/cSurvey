@@ -1484,6 +1484,11 @@ Namespace cSurvey.Design
                     'user pen are saved in pens collection
                     Dim sID As String = item.GetAttribute("id")
                     oBasePen = oSurvey.Pens.FromID(sID)
+                    If oBasePen Is Nothing Then
+                        'user pen not found (deleted, or not copied with the item): use the default pen of a new item
+                        oBasePen = New cCustomPen(oSurvey)
+                        Call oSurvey.RaiseOnLogEvent(cSurvey.LogEntryType.Warning, "user pen [" & sID & "] not found, replaced with a default pen")
+                    End If
                 Else
                     oBasePen = oSurvey.Pens.FromType(iType)
                 End If

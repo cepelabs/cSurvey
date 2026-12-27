@@ -493,7 +493,7 @@ Namespace cSurvey
                 Call oXmlSession.SetAttribute("designer", sDesigner)
             End If
 
-            If sNote < "" Then
+            If sNote <> "" Then
                 Call oXmlSession.SetAttribute("note", sNote)
             End If
 
@@ -515,7 +515,7 @@ Namespace cSurvey
             If iInclinationDirection <> cSegment.MeasureDirectionEnum.Direct Then
                 Call oXmlSession.SetAttribute("inclinationdirection", iInclinationDirection.ToString("D"))
             End If
-            If iDepthType <> cSegment.DepthTypeEnum.AbsoluteAtBegin Then
+            If iDepthType <> cSegment.DepthTypeEnum.AbsoluteAtEnd Then
                 Call oXmlSession.SetAttribute("depthtype", iDepthType.ToString("D"))
             End If
 

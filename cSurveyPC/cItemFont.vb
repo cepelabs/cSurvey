@@ -245,10 +245,10 @@ Namespace cSurvey.Design
                     Call oItem.SetAttribute("fontbold", If(bFontBold, "1", "0"))
                 End If
                 If bFontItalic Then
-                    Call oItem.SetAttribute("fontitalic", If(bFontBold, "1", "0"))
+                    Call oItem.SetAttribute("fontitalic", If(bFontItalic, "1", "0"))
                 End If
                 If bFontUnderline Then
-                    Call oItem.SetAttribute("fontunderline", If(bFontBold, "1", "0"))
+                    Call oItem.SetAttribute("fontunderline", If(bFontUnderline, "1", "0"))
                 End If
             End If
             Call Parent.AppendChild(oItem)

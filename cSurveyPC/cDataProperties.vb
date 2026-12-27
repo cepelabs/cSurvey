@@ -69,12 +69,14 @@ Namespace cSurvey.Data
         Friend Sub New(ByVal Survey As cSurvey, Fields As cDataFields, ByVal Item As XmlElement)
             oDataFields = Fields
             oItems = New Dictionary(Of String, Object)
+            Dim bEscaped As Boolean = modXML.HasAttribute(Item, "escaped")
             If modXML.HasAttribute(Item, "fields") Then
                 Dim oFields As List(Of String) = New List(Of String)(Strings.Split(Item.GetAttribute("fields"), "|"))
                 Dim oValues As List(Of String) = New List(Of String)(Strings.Split(Item.InnerText, "|"))
                 For i As Integer = 0 To oFields.Count - 1
                     Dim sField As String = oFields(i)
                     Dim sValue As String = oValues(i)
+                    If bEscaped Then sValue = sValue.Replace("%7C", "|").Replace("%25", "%")
                     If sValue <> "" Then
                         Try
                             Dim oValue As Object = oDataFields.Item(sField).StringToValue(sValue)
@@ -88,6 +90,7 @@ Namespace cSurvey.Data
                 Dim oValues As List(Of String) = New List(Of String)(Strings.Split(Item.InnerText, "|"))
                 For i As Integer = 0 To oValues.Count - 1
                     Dim sValue As String = oValues(i)
+                    If bEscaped Then sValue = sValue.Replace("%7C", "|").Replace("%25", "%")
                     If sValue <> "" Then
                         Dim oDataField As cDataField = oDataFields(i)
                         Try
@@ -158,6 +161,13 @@ Namespace cSurvey.Data
             For Each oDataField As cDataField In oDataFields
                 Call oValues.Add(oDataField.ValueToString(GetValue(oDataField.Name)))
             Next
+            If oValues.Exists(Function(sValue) sValue IsNot Nothing AndAlso sValue.Contains("|")) Then
+                'a value contains the separator: escape "%" and "|" in this row and mark it, so it is split correctly on load
+                Call oXMLDataRow.SetAttribute("escaped", "1")
+                For i As Integer = 0 To oValues.Count - 1
+                    If oValues(i) IsNot Nothing Then oValues(i) = oValues(i).Replace("%", "%25").Replace("|", "%7C")
+                Next
+            End If
             oXMLDataRow.InnerText = Strings.Join(oValues.ToArray, "|")
             Call Parent.AppendChild(oXMLDataRow)
             Return oXMLDataRow
@@ -821,7 +831,7 @@ Namespace cSurvey.Data
                     Case cDataFields.TypeEnum.Color
                         Return DirectCast(Value, Color).ToArgb
                     Case cDataFields.TypeEnum.Double, cDataFields.TypeEnum.Single, cDataFields.TypeEnum.Decimal
-                        Return modNumbers.NumberToString(Value)
+                        Return modNumbers.NumberToString(Value, "")
                     Case cDataFields.TypeEnum.Boolean
                         Return If(Value, "1", "0")
                     Case cDataFields.TypeEnum.Enum

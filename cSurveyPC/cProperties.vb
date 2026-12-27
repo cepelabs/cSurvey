@@ -1058,7 +1058,8 @@ Namespace cSurvey
 
             iDataFormat = modXML.GetAttributeValue([Properties], "dataformat", cSegment.DataFormatEnum.Normal)
             iDistanceType = modXML.GetAttributeValue([Properties], "distancetype", cSegment.DistanceTypeEnum.Meters)
-            iBearingType = modXML.GetAttributeValue([Properties], "Bearingtype", cSegment.BearingTypeEnum.DecimalDegree)
+            'files saved by older versions use "Bearingtype"
+            iBearingType = modXML.GetAttributeValue([Properties], "bearingtype", modXML.GetAttributeValue([Properties], "Bearingtype", cSegment.BearingTypeEnum.DecimalDegree))
             iBearingDirection = modXML.GetAttributeValue([Properties], "bearingdirection", cSegment.MeasureDirectionEnum.Direct)
             iInclinationType = modXML.GetAttributeValue([Properties], "inclinationtype", cSegment.InclinationTypeEnum.DecimalDegree)
             iInclinationDirection = modXML.GetAttributeValue([Properties], "inclinationdirection", cSegment.MeasureDirectionEnum.Direct)

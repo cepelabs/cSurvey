@@ -139,7 +139,7 @@
     <value>lblPropPenColor</value>
   </data>
   <data name="&gt;&gt;lblPropPenColor.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenColor.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -166,7 +166,7 @@
     <value>lblPropPenDecorationScale</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationScale.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationScale.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -193,7 +193,7 @@
     <value>lblPropPenDecorationSpacePercentage</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -220,7 +220,7 @@
     <value>lblPropPenWidth</value>
   </data>
   <data name="&gt;&gt;lblPropPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenWidth.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -247,7 +247,7 @@
     <value>lblPropPenDecorationAlignment</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationAlignment.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationAlignment.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -274,7 +274,7 @@
     <value>lblPropPenStyle</value>
   </data>
   <data name="&gt;&gt;lblPropPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenStyle.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -301,7 +301,7 @@
     <value>lblPropPenDecoration</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecoration.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecoration.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -328,7 +328,7 @@
     <value>lblPropPenPattern</value>
   </data>
   <data name="&gt;&gt;lblPropPenPattern.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenPattern.Parent" xml:space="preserve">
     <value>$this</value>
@@ -366,7 +366,7 @@
   <data name="txtPropPenColor.Location" type="System.Drawing.Point, System.Drawing">
     <value>274, 29</value>
   </data>
-  <assembly alias="DevExpress.Utils.v24.2" name="DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
+  <assembly alias="DevExpress.Utils.v24.2" name="DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
   <data name="txtPropPenColor.Properties.Buttons" type="DevExpress.XtraEditors.Controls.ButtonPredefines, DevExpress.Utils.v24.2">
     <value>Combo</value>
   </data>
@@ -425,7 +425,7 @@
     <value>barDockControlTop</value>
   </data>
   <data name="&gt;&gt;barDockControlTop.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;barDockControlTop.Parent" xml:space="preserve">
     <value>$this</value>
@@ -449,7 +449,7 @@
     <value>barDockControlBottom</value>
   </data>
   <data name="&gt;&gt;barDockControlBottom.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;barDockControlBottom.Parent" xml:space="preserve">
     <value>$this</value>
@@ -473,7 +473,7 @@
     <value>barDockControlLeft</value>
   </data>
   <data name="&gt;&gt;barDockControlLeft.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;barDockControlLeft.Parent" xml:space="preserve">
     <value>$this</value>
@@ -497,7 +497,7 @@
     <value>barDockControlRight</value>
   </data>
   <data name="&gt;&gt;barDockControlRight.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarDockControl, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;barDockControlRight.Parent" xml:space="preserve">
     <value>$this</value>
@@ -533,7 +533,7 @@
     <value>chkPenNothing</value>
   </data>
   <data name="&gt;&gt;chkPenNothing.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPenNothing.Parent" xml:space="preserve">
     <value>$this</value>
@@ -545,7 +545,7 @@
     <value>chkPropPenLineCap0</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap0.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -557,7 +557,7 @@
     <value>chkPropPenLineCap1</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap1.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -569,7 +569,7 @@
     <value>chkPropPenLineCap2</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap2.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -581,7 +581,7 @@
     <value>chkPropPenLineJoin1</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin1.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -593,7 +593,7 @@
     <value>chkPropPenLineJoin0</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin0.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -605,7 +605,7 @@
     <value>chkPropPenLineJoin2</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin2.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -617,7 +617,7 @@
     <value>flyParameters</value>
   </data>
   <data name="&gt;&gt;flyParameters.Type" xml:space="preserve">
-    <value>DevExpress.Utils.FlyoutPanel, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.Utils.FlyoutPanel, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;flyParameters.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -629,7 +629,7 @@
     <value>cmdDashStyle</value>
   </data>
   <data name="&gt;&gt;cmdDashStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdDashStyle.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -641,7 +641,7 @@
     <value>cboPropPenStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenStyle.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -653,7 +653,7 @@
     <value>txtPropPenWidth</value>
   </data>
   <data name="&gt;&gt;txtPropPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenWidth.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -665,7 +665,7 @@
     <value>cboPropPenDecoration</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecoration.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecoration.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -692,7 +692,7 @@
     <value>pnlPenStyle</value>
   </data>
   <data name="&gt;&gt;pnlPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenStyle.Parent" xml:space="preserve">
     <value>$this</value>
@@ -704,7 +704,7 @@
     <value>cmdPropPenCleanClipart</value>
   </data>
   <data name="&gt;&gt;cmdPropPenCleanClipart.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdPropPenCleanClipart.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -716,7 +716,7 @@
     <value>cmdPropPenBrowseClipart</value>
   </data>
   <data name="&gt;&gt;cmdPropPenBrowseClipart.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdPropPenBrowseClipart.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -728,7 +728,7 @@
     <value>picPropPenClipartImage</value>
   </data>
   <data name="&gt;&gt;picPropPenClipartImage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PictureEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PictureEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;picPropPenClipartImage.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -740,7 +740,7 @@
     <value>lblPropPenClipartImage</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartImage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartImage.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -767,7 +767,7 @@
     <value>pnlPenClipart</value>
   </data>
   <data name="&gt;&gt;pnlPenClipart.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenClipart.Parent" xml:space="preserve">
     <value>$this</value>
@@ -779,7 +779,7 @@
     <value>lblPropPenDecorationSpacePercentageUM</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentageUM.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentageUM.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -791,7 +791,7 @@
     <value>lblPropPenDecorationDistancePercentageUM</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentageUM.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentageUM.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -803,7 +803,7 @@
     <value>txtPropPenDecorationDistancePercentage</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationDistancePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationDistancePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -815,7 +815,7 @@
     <value>lblPropPenDecorationDistancePercentage</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -827,7 +827,7 @@
     <value>cboPropPenDecorationPosition</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationPosition.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationPosition.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -839,7 +839,7 @@
     <value>lblPenPropDecorationPosition</value>
   </data>
   <data name="&gt;&gt;lblPenPropDecorationPosition.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPenPropDecorationPosition.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -851,7 +851,7 @@
     <value>cboPropPenClipartPenMode</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -863,7 +863,7 @@
     <value>lblPropPenClipartPen</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPen.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPen.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -875,7 +875,7 @@
     <value>txtPropPenDecorationScale</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationScale.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationScale.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -887,7 +887,7 @@
     <value>txtPropPenDecorationSpacePercentage</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationSpacePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationSpacePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -899,7 +899,7 @@
     <value>cboPropPenDecorationAlignment</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationAlignment.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationAlignment.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -926,7 +926,7 @@
     <value>pnlPenClipartSettings</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettings.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettings.Parent" xml:space="preserve">
     <value>$this</value>
@@ -938,7 +938,7 @@
     <value>chkPropPenClipartPenLineCap0</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap0.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -950,7 +950,7 @@
     <value>chkPropPenClipartPenLineCap1</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap1.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -962,7 +962,7 @@
     <value>chkPropPenClipartPenLineCap2</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap2.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -974,7 +974,7 @@
     <value>chkPropPenClipartPenLineJoin1</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin1.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -986,7 +986,7 @@
     <value>chkPropPenClipartPenLineJoin0</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin0.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -998,7 +998,7 @@
     <value>chkPropPenClipartPenLineJoin2</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin2.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1010,7 +1010,7 @@
     <value>cmdClipartDashStyle</value>
   </data>
   <data name="&gt;&gt;cmdClipartDashStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdClipartDashStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1022,7 +1022,7 @@
     <value>cboPropPenClipartPenStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1034,7 +1034,7 @@
     <value>lblPropPenClipartPenStyle</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1046,7 +1046,7 @@
     <value>lblPropPenClipartPenColor</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenColor.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenColor.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1058,7 +1058,7 @@
     <value>lblPropPenClipartPenWidth</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenWidth.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1070,7 +1070,7 @@
     <value>txtPropPenClipartPenWidth</value>
   </data>
   <data name="&gt;&gt;txtPropPenClipartPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenClipartPenWidth.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1109,7 +1109,7 @@
     <value>pnlPenClipartSettingsPen</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettingsPen.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettingsPen.Parent" xml:space="preserve">
     <value>$this</value>
@@ -1121,7 +1121,7 @@
     <value>cboPropPenClipartBrushMode</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings1</value>
@@ -1133,7 +1133,7 @@
     <value>lblPropPenClipartBrushMode</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings1</value>
@@ -1160,7 +1160,7 @@
     <value>pnlPenClipartSettings1</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettings1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettings1.Parent" xml:space="preserve">
     <value>$this</value>
@@ -1172,7 +1172,7 @@
     <value>cboPropPenClipartBrushStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -1184,7 +1184,7 @@
     <value>lblPropPenClipartBrushStyle</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -1196,7 +1196,7 @@
     <value>lblPropPenClipartBrushColor</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushColor.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushColor.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -1235,7 +1235,7 @@
     <value>pnlPenClipartSettingsBrush</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettingsBrush.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlPenClipartSettingsBrush.Parent" xml:space="preserve">
     <value>$this</value>
@@ -1250,55 +1250,55 @@
     <value>mnuSaveAs</value>
   </data>
   <data name="&gt;&gt;mnuSaveAs.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.PopupMenu, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.PopupMenu, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropSaveToFile.Name" xml:space="preserve">
     <value>btnPropSaveToFile</value>
   </data>
   <data name="&gt;&gt;btnPropSaveToFile.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropSaveToSurvey.Name" xml:space="preserve">
     <value>btnPropSaveToSurvey</value>
   </data>
   <data name="&gt;&gt;btnPropSaveToSurvey.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropImport.Name" xml:space="preserve">
     <value>btnPropImport</value>
   </data>
   <data name="&gt;&gt;btnPropImport.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropExport.Name" xml:space="preserve">
     <value>btnPropExport</value>
   </data>
   <data name="&gt;&gt;btnPropExport.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;BarManager.Name" xml:space="preserve">
     <value>BarManager</value>
   </data>
   <data name="&gt;&gt;BarManager.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarManager, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarManager, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropCustomize.Name" xml:space="preserve">
     <value>btnPropCustomize</value>
   </data>
   <data name="&gt;&gt;btnPropCustomize.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;btnPropEdit.Name" xml:space="preserve">
     <value>btnPropEdit</value>
   </data>
   <data name="&gt;&gt;btnPropEdit.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.BarButtonItem, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;mnuContext.Name" xml:space="preserve">
     <value>mnuContext</value>
   </data>
   <data name="&gt;&gt;mnuContext.Type" xml:space="preserve">
-    <value>DevExpress.XtraBars.PopupMenu, DevExpress.XtraBars.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraBars.PopupMenu, DevExpress.XtraBars.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>cItemPenStylePropertyControl</value>
@@ -1328,7 +1328,7 @@
     <value>cmdPropSave</value>
   </data>
   <data name="&gt;&gt;cmdPropSave.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.DropDownButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.DropDownButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdPropSave.Parent" xml:space="preserve">
     <value>$this</value>
@@ -1358,7 +1358,7 @@
     <value>cmdPropPenBrowseClipart</value>
   </data>
   <data name="&gt;&gt;cmdPropPenBrowseClipart.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdPropPenBrowseClipart.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -1382,7 +1382,7 @@
     <value>picPropPenClipartImage</value>
   </data>
   <data name="&gt;&gt;picPropPenClipartImage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.PictureEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.PictureEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;picPropPenClipartImage.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -1409,7 +1409,7 @@
     <value>lblPropPenClipartImage</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartImage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartImage.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -1436,7 +1436,7 @@
     <value>lblPropPenDecorationSpacePercentageUM</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentageUM.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationSpacePercentageUM.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1463,7 +1463,7 @@
     <value>lblPropPenDecorationDistancePercentageUM</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentageUM.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentageUM.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1490,7 +1490,7 @@
     <value>txtPropPenDecorationDistancePercentage</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationDistancePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationDistancePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1517,7 +1517,7 @@
     <value>lblPropPenDecorationDistancePercentage</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenDecorationDistancePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1547,7 +1547,7 @@
     <value>cboPropPenDecorationPosition</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationPosition.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationPosition.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1574,7 +1574,7 @@
     <value>lblPenPropDecorationPosition</value>
   </data>
   <data name="&gt;&gt;lblPenPropDecorationPosition.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPenPropDecorationPosition.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1604,7 +1604,7 @@
     <value>cboPropPenClipartPenMode</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1631,7 +1631,7 @@
     <value>lblPropPenClipartPen</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPen.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPen.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1658,7 +1658,7 @@
     <value>txtPropPenDecorationScale</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationScale.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationScale.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1685,7 +1685,7 @@
     <value>txtPropPenDecorationSpacePercentage</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationSpacePercentage.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenDecorationSpacePercentage.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1718,7 +1718,7 @@
     <value>cboPropPenDecorationAlignment</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationAlignment.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecorationAlignment.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings</value>
@@ -1772,7 +1772,7 @@
     <value>cboPropPenClipartPenStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartPenStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1799,7 +1799,7 @@
     <value>lblPropPenClipartPenStyle</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1826,7 +1826,7 @@
     <value>txtPropPenClipartPenWidth</value>
   </data>
   <data name="&gt;&gt;txtPropPenClipartPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenClipartPenWidth.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1853,7 +1853,7 @@
     <value>lblPropPenClipartPenColor</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenColor.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenColor.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1880,7 +1880,7 @@
     <value>lblPropPenClipartPenWidth</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartPenWidth.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -1934,7 +1934,7 @@
     <value>cmdPropPenCleanClipart</value>
   </data>
   <data name="&gt;&gt;cmdPropPenCleanClipart.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdPropPenCleanClipart.Parent" xml:space="preserve">
     <value>pnlPenClipart</value>
@@ -2015,7 +2015,7 @@
     <value>cboPropPenDecoration</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecoration.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenDecoration.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2069,7 +2069,7 @@
     <value>cboPropPenStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenStyle.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2096,7 +2096,7 @@
     <value>txtPropPenWidth</value>
   </data>
   <data name="&gt;&gt;txtPropPenWidth.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SpinEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;txtPropPenWidth.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2120,7 +2120,7 @@
     <value>chkPropPenLineCap0</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap0.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2144,7 +2144,7 @@
     <value>chkPropPenLineCap1</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap1.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2168,7 +2168,7 @@
     <value>chkPropPenLineCap2</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineCap2.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2192,7 +2192,7 @@
     <value>chkPropPenLineJoin1</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin1.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2216,7 +2216,7 @@
     <value>chkPropPenLineJoin0</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin0.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2240,7 +2240,7 @@
     <value>chkPropPenLineJoin2</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenLineJoin2.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2252,7 +2252,7 @@
     <value>pnlParameters</value>
   </data>
   <data name="&gt;&gt;pnlParameters.Type" xml:space="preserve">
-    <value>DevExpress.Utils.FlyoutPanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.Utils.FlyoutPanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlParameters.Parent" xml:space="preserve">
     <value>flyParameters</value>
@@ -2273,7 +2273,7 @@
     <value>flyParameters</value>
   </data>
   <data name="&gt;&gt;flyParameters.Type" xml:space="preserve">
-    <value>DevExpress.Utils.FlyoutPanel, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.Utils.FlyoutPanel, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;flyParameters.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2297,7 +2297,7 @@
     <value>pnlParameters</value>
   </data>
   <data name="&gt;&gt;pnlParameters.Type" xml:space="preserve">
-    <value>DevExpress.Utils.FlyoutPanelControl, DevExpress.Utils.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.Utils.FlyoutPanelControl, DevExpress.Utils.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;pnlParameters.Parent" xml:space="preserve">
     <value>flyParameters</value>
@@ -2330,7 +2330,7 @@
     <value>cmdDashStyle</value>
   </data>
   <data name="&gt;&gt;cmdDashStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdDashStyle.Parent" xml:space="preserve">
     <value>pnlPenStyle</value>
@@ -2354,7 +2354,7 @@
     <value>chkPropPenClipartPenLineCap0</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap0.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2378,7 +2378,7 @@
     <value>chkPropPenClipartPenLineCap1</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap1.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2402,7 +2402,7 @@
     <value>chkPropPenClipartPenLineCap2</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineCap2.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2426,7 +2426,7 @@
     <value>chkPropPenClipartPenLineJoin1</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin1.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin1.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2450,7 +2450,7 @@
     <value>chkPropPenClipartPenLineJoin0</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin0.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin0.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2474,7 +2474,7 @@
     <value>chkPropPenClipartPenLineJoin2</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin2.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.CheckButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;chkPropPenClipartPenLineJoin2.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2507,7 +2507,7 @@
     <value>cmdClipartDashStyle</value>
   </data>
   <data name="&gt;&gt;cmdClipartDashStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.SimpleButton, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cmdClipartDashStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsPen</value>
@@ -2537,7 +2537,7 @@
     <value>cboPropPenClipartBrushStyle</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -2564,7 +2564,7 @@
     <value>lblPropPenClipartBrushStyle</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushStyle.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushStyle.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -2591,7 +2591,7 @@
     <value>lblPropPenClipartBrushColor</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushColor.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushColor.Parent" xml:space="preserve">
     <value>pnlPenClipartSettingsBrush</value>
@@ -2648,7 +2648,7 @@
     <value>cboPropPenClipartBrushMode</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;cboPropPenClipartBrushMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings1</value>
@@ -2675,7 +2675,7 @@
     <value>lblPropPenClipartBrushMode</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushMode.Type" xml:space="preserve">
-    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.13.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
   </data>
   <data name="&gt;&gt;lblPropPenClipartBrushMode.Parent" xml:space="preserve">
     <value>pnlPenClipartSettings1</value>

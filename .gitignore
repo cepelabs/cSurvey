@@ -342,3 +342,6 @@ cSurveyPC/simboli.svg
 /.tfignore
 /csurvey64
 /cSurvey_BCC.pptx
+
+# Backup files
+*.bak

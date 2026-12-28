@@ -298,6 +298,19 @@ Namespace cSurvey.Design3D
             Return oItems.Count > 0
         End Function
 
+        Friend ReadOnly Property TextureCount As Integer
+            Get
+                Dim iCount As Integer
+                For Each oFile As cModelFile3D In oItems
+                    Select Case IO.Path.GetExtension(oFile.Name).ToLowerInvariant()
+                        Case ".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".gif", ".tga", ".dds", ".webp"
+                            iCount += 1
+                    End Select
+                Next
+                Return iCount
+            End Get
+        End Property
+
         Friend Function TextureData(filename As String) As Byte()
             For Each item As cModelFile3D In oItems
                 If String.Equals(item.Name, filename, StringComparison.OrdinalIgnoreCase) Then Return item.Data

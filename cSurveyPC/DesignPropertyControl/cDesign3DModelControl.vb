@@ -47,6 +47,10 @@ Public Class cDesign3DModelControl
         chkChunkColorGray.Enabled = Me.Options.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.CavesAndBranches
         chkChunkColorGray.Checked = Me.Options.ChunkColorGray
         cboChunkCutMode.SelectedIndex = Me.Options.ChunkCutMode
+        cboChunkTextureQuality.SelectedIndex = Me.Options.ChunkTextureQuality
+        chkChunkLod.Checked = Me.Options.ChunkLod
+        chkChunkPlain.Checked = Me.Options.ChunkPlain
+        Call pUpdateChunkControls()
 
         chk3dPlotModelExtendedElevation.Visible = bIsInDebug
     End Sub
@@ -209,6 +213,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty Then
             Me.Options.DrawChunkColoringMode = cboChunkColoringMode.SelectedIndex
             chkChunkColorGray.Enabled = Me.Options.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.CavesAndBranches
+            Call pUpdateChunkControls()
             Call MyBase.PropertyChanged("3DChunkColoringMode")
             Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
         End If
@@ -225,7 +230,41 @@ Public Class cDesign3DModelControl
     Private Sub cboChunkCutMode_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboChunkCutMode.SelectedIndexChanged
         If Not DisabledObjectProperty Then
             Me.Options.ChunkCutMode = cboChunkCutMode.SelectedIndex
+            Call pUpdateChunkControls()
             Call MyBase.PropertyChanged("ChunkCutMode")
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+        End If
+    End Sub
+
+    Private Sub pUpdateChunkControls()
+        Dim bOriginal As Boolean = cboChunkColoringMode.SelectedIndex = cOptions3D.ChunkColoringMode.OriginalMaterial
+        cboChunkTextureQuality.Enabled = bOriginal
+        lblChunkTextureQuality.Enabled = bOriginal
+        chkChunkLod.Enabled = cboChunkCutMode.SelectedIndex = cIModelOptions3D.CutModeEnum.None
+        chkChunkPlain.Enabled = bOriginal AndAlso cboChunkCutMode.SelectedIndex = cIModelOptions3D.CutModeEnum.None AndAlso chkChunkLod.Checked
+    End Sub
+
+    Private Sub cboChunkTextureQuality_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboChunkTextureQuality.SelectedIndexChanged
+        If Not DisabledObjectProperty AndAlso cboChunkTextureQuality.SelectedIndex >= 0 Then
+            Me.Options.ChunkTextureQuality = cboChunkTextureQuality.SelectedIndex
+            Call MyBase.PropertyChanged("ChunkTextureQuality")
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+        End If
+    End Sub
+
+    Private Sub chkChunkLod_CheckedChanged(sender As Object, e As EventArgs) Handles chkChunkLod.CheckedChanged
+        If Not DisabledObjectProperty Then
+            Me.Options.ChunkLod = chkChunkLod.Checked
+            Call pUpdateChunkControls()
+            Call MyBase.PropertyChanged("ChunkLod")
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+        End If
+    End Sub
+
+    Private Sub chkChunkPlain_CheckedChanged(sender As Object, e As EventArgs) Handles chkChunkPlain.CheckedChanged
+        If Not DisabledObjectProperty Then
+            Me.Options.ChunkPlain = chkChunkPlain.Checked
+            Call MyBase.PropertyChanged("ChunkPlain")
             Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
         End If
     End Sub

@@ -728,6 +728,7 @@ Friend Class cHolosViewer
                             Next
                         End If
                     End If
+                    If PaintOptions.DrawChunks Then Call pSetChunkQuality(PaintOptions, Selection)
                     Call pCaves(PaintOptions, Selection)
                     Call oList.AddRange(oCaves)
                 End If
@@ -1195,32 +1196,40 @@ Friend Class cHolosViewer
     'End Sub
 
     Private exporting As Boolean
-    Private ReadOnly textureSizes As Integer() = {1024, 2048, 4096, 0}
-    Private textureLimit As Integer = 2048
-    Private Const textureSetting As String = "holos.obj.texturelimit"
+    Private textureLimit As Integer
+    Private bAutomaticQuality As Boolean
+    Private bChunkLod As Boolean = True
+    Private bChunkPlain As Boolean = True
 
-    Private Sub ChangeTextureSize(sender As Object, args As SelectionChangedEventArgs)
-        If textureSize.SelectedIndex < 0 Then Return
-        Dim requested = textureSizes(textureSize.SelectedIndex)
-        If requested = textureLimit Then Return
-        EndMotion()
-        Dim previousCursor = Cursor
-        Try
-            Cursor = Input.Cursors.Wait
-            For Each chunk In oChunks.Keys
-                chunk.SetTextureLimit(requested)
-            Next
-            textureLimit = requested
-            If My.Application.Settings IsNot Nothing Then My.Application.Settings.SetSetting(textureSetting, requested)
-        Catch ex As Exception
-            textureSize.SelectedIndex = Array.IndexOf(textureSizes, textureLimit)
-            For Each chunk In oChunks.Keys
-                chunk.SetTextureLimit(textureLimit)
-            Next
-            If oSurvey IsNot Nothing Then oSurvey.RaiseOnErrorLogEvent("OBJ textures", ex)
-        Finally
-            Cursor = previousCursor
-        End Try
+    'Reserve at most one fifth of available memory for decoded textures.
+    'Allow a second copy for rendering and assume square images (worst case).
+    Friend Shared Function AutomaticTextureLimit(Count As Integer, AvailableBytes As Long, Tier As Integer, Is64Bit As Boolean) As Integer
+        Dim iBudget As Long = Math.Min(AvailableBytes \ 5, If(Is64Bit, 1024L, 192L) * 1024L * 1024L)
+        Dim iPerImage As Long = iBudget \ Math.Max(1, Count)
+        If Tier >= 2 AndAlso Is64Bit AndAlso iPerImage >= 4096L * 4096 * 8 Then Return 4096
+        If Tier >= 1 AndAlso iPerImage >= 2048L * 2048 * 8 Then Return 2048
+        If iPerImage >= 1024L * 1024 * 8 Then Return 1024
+        Return 512
+    End Function
+
+    Private Sub pSetChunkQuality(PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
+        bChunkLod = PaintOptions.ChunkLod
+        bChunkPlain = PaintOptions.ChunkPlain AndAlso PaintOptions.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.OriginalMaterial
+        textureLimit = PaintOptions.ChunkTextureLimit
+        bAutomaticQuality = textureLimit < 0
+        If Not bAutomaticQuality Then Return
+
+        Dim iCount As Integer
+        Dim iCached As Long
+        For Each oChunk As cItemChunk3D In oSurvey.ThreeD.Layers.ChunkLayer.Items
+            If Not oChunk.HiddenInDesign AndAlso GetIfItemMustBeDrawedByCaveAndBranch(PaintOptions, oChunk, Selection.CurrentCave, Selection.CurrentBranch) AndAlso oChunk.Stations.IsValid Then
+                iCount += oChunk.ModelFiles.TextureCount
+                iCached += oChunk.TexturePixels * 4L
+            End If
+        Next
+        'Include the display bitmaps that will be replaced on this redraw.
+        Dim iAvailable As Long = CLng(Math.Min(My.Computer.Info.AvailablePhysicalMemory, My.Computer.Info.AvailableVirtualMemory))
+        textureLimit = AutomaticTextureLimit(iCount, iAvailable + iCached, Media.RenderCapability.Tier >> 16, Environment.Is64BitProcess)
     End Sub
 
     Public Sub Export(Optional Filename As String = "")
@@ -2267,7 +2276,7 @@ Friend Class cHolosViewer
                                 Dim oChunkHotSpot As cHotSpot = New cHotSpot(oChunkModel, oChunk)
                                 oChunksHotSpots.Add(oChunkModel, oChunkHotSpot)
                                 oChunks.Add(oChunk, oChunkModel)
-                                objLods.Add(oChunk, New ObjNavigation(oChunkModel))
+                                If bChunkLod Then objLods.Add(oChunk, New ObjNavigation(oChunkModel))
                             End If
                         End If
                     Next
@@ -2573,9 +2582,10 @@ Friend Class cHolosViewer
             CountVisual(oAll)
             geometryDirty = False
         End If
-        Dim objState As String = If(oChunks.Count = 0, "-", If(objLods.Count = 0, "cut/full", "full"))
+        Dim objState As String = If(oChunks.Count = 0, "-", If(Not bChunkLod, "full", If(objLods.Count = 0, "cut/full", "full")))
         If objLods.Values.Any(Function(entry) entry.Preparing) Then objState = "building"
-        If objPreviews > 0 Then objState = If(plainObjToggle.IsChecked.GetValueOrDefault(), "plain ", "LOD ") & objPreviews.ToString()
+        If objPreviews > 0 Then objState = If(bChunkPlain, "plain ", "LOD ") & objPreviews.ToString()
+        Dim sTextureSize As String = If(oChunks.Count = 0, "-", If(textureLimit = 0, "original", If(bAutomaticQuality, "auto ", "") & textureLimit.ToString()))
         Dim textureMiB = oChunks.Keys.Sum(Function(chunk) chunk.TexturePixels) * 4.0 / 1048576.0
         perfText.Text = $"WPF FPS     {fps,10:F1}" & vbCrLf &
                         $"Redraw ms   {buildMs,10:F1}" & vbCrLf &
@@ -2586,6 +2596,7 @@ Friend Class cHolosViewer
                         $"Vertices    {vertices,10:N0}" & vbCrLf &
                         $"Triangles   {triangles,10:N0}" & vbCrLf &
                         $"OBJ         {objState,10}" & vbCrLf &
+                        $"Max side px {sTextureSize,10}" & vbCrLf &
                         $"Tex MiB ~   {textureMiB,10:F1}" & vbCrLf &
                         "Update      " & If(lastMapOnly, "       map", "     scene") & vbCrLf &
                         "Terrain     " & If(oSurfaceModel Is Nothing, "         -", If(terrainPreview, "   preview", "      full"))
@@ -2653,13 +2664,13 @@ Friend Class cHolosViewer
         If starting Then
             'Skip transparency reordering during a drag, restore it once the camera settles.
             If oAll IsNot Nothing Then oAll.IsSorting = False
-            If terrainLodToggle.IsChecked.GetValueOrDefault() AndAlso oSurfaceModel IsNot Nothing Then
+            If oSurfaceModel IsNot Nothing Then
                 terrainPreview = oSurfaceModel.SetPreview(True)
                 If terrainPreview Then geometryDirty = True
             End If
-            If objLodToggle.IsChecked.GetValueOrDefault() Then
+            If bChunkLod Then
                 For Each entry In objLods.Values
-                    If entry.SetPreview(True, plainObjToggle.IsChecked.GetValueOrDefault()) Then objPreviews += 1
+                    If entry.SetPreview(True, bChunkPlain) Then objPreviews += 1
                 Next
                 If objPreviews > 0 Then geometryDirty = True
             End If
@@ -2667,7 +2678,7 @@ Friend Class cHolosViewer
         motionDelay.Start()
     End Sub
 
-    Private Sub EndMotion() Handles motionDelay.Tick, terrainLodToggle.Unchecked, objLodToggle.Unchecked, plainObjToggle.Click
+    Private Sub EndMotion() Handles motionDelay.Tick
         motionDelay.Stop()
         If objPreviews > 0 Then
             For Each entry In objLods.Values
@@ -2760,12 +2771,6 @@ Friend Class cHolosViewer
 
         oChunks = New Dictionary(Of cItemChunk3D, ModelVisual3D)
         oChunksHotSpots = New Dictionary(Of ModelVisual3D, cHotSpot)
-        If Not System.ComponentModel.DesignerProperties.GetIsInDesignMode(Me) AndAlso My.Application.Settings IsNot Nothing Then
-            Dim saved As Integer = My.Application.Settings.GetSetting(textureSetting, 2048)
-            If Array.IndexOf(textureSizes, saved) >= 0 Then textureLimit = saved
-        End If
-        textureSize.SelectedIndex = Array.IndexOf(textureSizes, textureLimit)
-        AddHandler textureSize.SelectionChanged, AddressOf ChangeTextureSize
 
         oCmCaves = New Dictionary(Of cSurvey.cSurvey, DNetCMCave)
 

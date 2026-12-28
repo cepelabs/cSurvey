@@ -1247,7 +1247,7 @@
     <value>2, 2, 2, 2</value>
   </data>
   <data name="pnlChunk.Size" type="System.Drawing.Size, System.Drawing">
-    <value>272, 85</value>
+    <value>272, 163</value>
   </data>
   <data name="pnlChunk.TabIndex" type="System.Int32, mscorlib">
     <value>173</value>
@@ -1271,12 +1271,120 @@
     <value>96, 96</value>
   </data>
   <data name="$this.Size" type="System.Drawing.Size, System.Drawing">
-    <value>299, 547</value>
+    <value>299, 625</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>cDesign3DModelControl</value>
   </data>
   <data name="&gt;&gt;$this.Type" xml:space="preserve">
     <value>cSurveyPC.cDesignPropertyControl, cSurveyPC, Version=1.8.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lblChunkTextureQuality.Location" type="System.Drawing.Point, System.Drawing" xml:space="preserve">
+    <value>6, 87</value>
+  </data>
+  <data name="lblChunkTextureQuality.Size" type="System.Drawing.Size, System.Drawing" xml:space="preserve">
+    <value>82, 13</value>
+  </data>
+  <data name="lblChunkTextureQuality.TabIndex" type="System.Int32, mscorlib" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name=">>lblChunkTextureQuality.Name" xml:space="preserve">
+    <value>lblChunkTextureQuality</value>
+  </data>
+  <data name=">>lblChunkTextureQuality.Type" xml:space="preserve">
+    <value>DevExpress.XtraEditors.LabelControl, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+  </data>
+  <data name=">>lblChunkTextureQuality.Parent" xml:space="preserve">
+    <value>pnlChunk</value>
+  </data>
+  <data name=">>lblChunkTextureQuality.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="cboChunkTextureQuality.Location" type="System.Drawing.Point, System.Drawing" xml:space="preserve">
+    <value>94, 84</value>
+  </data>
+  <data name="cboChunkTextureQuality.Size" type="System.Drawing.Size, System.Drawing" xml:space="preserve">
+    <value>144, 20</value>
+  </data>
+  <data name="cboChunkTextureQuality.TabIndex" type="System.Int32, mscorlib" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name=">>cboChunkTextureQuality.Name" xml:space="preserve">
+    <value>cboChunkTextureQuality</value>
+  </data>
+  <data name=">>cboChunkTextureQuality.Type" xml:space="preserve">
+    <value>DevExpress.XtraEditors.ComboBoxEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+  </data>
+  <data name=">>cboChunkTextureQuality.Parent" xml:space="preserve">
+    <value>pnlChunk</value>
+  </data>
+  <data name=">>cboChunkTextureQuality.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="chkChunkLod.Location" type="System.Drawing.Point, System.Drawing" xml:space="preserve">
+    <value>6, 110</value>
+  </data>
+  <data name="chkChunkLod.Size" type="System.Drawing.Size, System.Drawing" xml:space="preserve">
+    <value>240, 20</value>
+  </data>
+  <data name="chkChunkLod.TabIndex" type="System.Int32, mscorlib" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name=">>chkChunkLod.Name" xml:space="preserve">
+    <value>chkChunkLod</value>
+  </data>
+  <data name=">>chkChunkLod.Type" xml:space="preserve">
+    <value>DevExpress.XtraEditors.CheckEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+  </data>
+  <data name=">>chkChunkLod.Parent" xml:space="preserve">
+    <value>pnlChunk</value>
+  </data>
+  <data name=">>chkChunkLod.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="chkChunkPlain.Location" type="System.Drawing.Point, System.Drawing" xml:space="preserve">
+    <value>6, 136</value>
+  </data>
+  <data name="chkChunkPlain.Size" type="System.Drawing.Size, System.Drawing" xml:space="preserve">
+    <value>240, 20</value>
+  </data>
+  <data name="chkChunkPlain.TabIndex" type="System.Int32, mscorlib" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name=">>chkChunkPlain.Name" xml:space="preserve">
+    <value>chkChunkPlain</value>
+  </data>
+  <data name=">>chkChunkPlain.Type" xml:space="preserve">
+    <value>DevExpress.XtraEditors.CheckEdit, DevExpress.XtraEditors.v24.2, Version=24.2.18.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a</value>
+  </data>
+  <data name=">>chkChunkPlain.Parent" xml:space="preserve">
+    <value>pnlChunk</value>
+  </data>
+  <data name=">>chkChunkPlain.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="lblChunkTextureQuality.Text" xml:space="preserve">
+    <value>Texture quality:</value>
+  </data>
+  <data name="chkChunkLod.Properties.Caption" xml:space="preserve">
+    <value>Reduce detail while moving</value>
+  </data>
+  <data name="chkChunkPlain.Properties.Caption" xml:space="preserve">
+    <value>Hide textures while moving</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items1" xml:space="preserve">
+    <value>1024 px</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items2" xml:space="preserve">
+    <value>2048 px</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items3" xml:space="preserve">
+    <value>4096 px</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items4" xml:space="preserve">
+    <value>Original</value>
   </data>
 </root>

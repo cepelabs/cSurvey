@@ -219,16 +219,40 @@
   <data name="chkShowChunks.Properties.Caption" xml:space="preserve">
     <value>Blocchi</value>
   </data>
-  <data name="CheckEdit2.Properties.Caption" xml:space="preserve">
+  <data name="chkChunkColorGray.Properties.Caption" xml:space="preserve">
     <value>Scala di grigi</value>
   </data>
-  <data name="ComboBoxEdit2.Properties.Items" xml:space="preserve">
+  <data name="cboChunkColoringMode.Properties.Items" xml:space="preserve">
     <value>Texture originale</value>
   </data>
-  <data name="ComboBoxEdit2.Properties.Items1" xml:space="preserve">
+  <data name="cboChunkColoringMode.Properties.Items1" xml:space="preserve">
     <value>Grotte e rami</value>
   </data>
-  <data name="LabelControl2.Text" xml:space="preserve">
+  <data name="lblChunkColoringMode.Text" xml:space="preserve">
     <value>Stile colore:</value>
+  </data>
+  <data name="lblChunkTextureQuality.Text" xml:space="preserve">
+    <value>Qualità texture:</value>
+  </data>
+  <data name="chkChunkLod.Properties.Caption" xml:space="preserve">
+    <value>Riduci dettaglio in movimento</value>
+  </data>
+  <data name="chkChunkPlain.Properties.Caption" xml:space="preserve">
+    <value>Nascondi texture in movimento</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items" xml:space="preserve">
+    <value>Automatica</value>
+  </data>
+  <data name="cboChunkTextureQuality.Properties.Items4" xml:space="preserve">
+    <value>Originale</value>
+  </data>
+  <data name="lblChunkCutMode.Text" xml:space="preserve">
+    <value>Taglio:</value>
+  </data>
+  <data name="ComboBoxEdit1.Properties.Items" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="ComboBoxEdit1.Properties.Items1" xml:space="preserve">
+    <value>Rimuovi soffitto</value>
   </data>
 </root>

@@ -65,16 +65,6 @@
             <Border x:Name="perfPanel" Visibility="Collapsed" Background="#EB142334" Padding="12" CornerRadius="5">
                 <StackPanel>
                     <TextBlock Text="HOLOS   /   WPF" Foreground="#72E4D2" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <CheckBox x:Name="terrainLodToggle" Content="Terrain LOD" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
-                    <CheckBox x:Name="objLodToggle" Content="OBJ LOD" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
-                    <CheckBox x:Name="plainObjToggle" Content="Untextured OBJ on move" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
-                    <TextBlock Text="OBJ textures · max side" Foreground="#72E4D2" Margin="0,4,0,3"/>
-                    <ComboBox x:Name="textureSize" Margin="0,0,0,8" SelectedIndex="1">
-                        <ComboBoxItem Content="1024 px"/>
-                        <ComboBoxItem Content="2048 px"/>
-                        <ComboBoxItem Content="4096 px"/>
-                        <ComboBoxItem Content="Original"/>
-                    </ComboBox>
                     <TextBlock x:Name="perfText" Foreground="White" FontFamily="Consolas" FontSize="13"/>
                 </StackPanel>
             </Border>

@@ -47,6 +47,54 @@ Namespace cSurvey.Design
 
         Private bDrawLinkedSurveys As Boolean
 
+        'Display preferences belong to this workstation, not to the survey XML.
+        Public Enum ChunkTextureQualityEnum
+            Automatic = 0
+            Size1024 = 1
+            Size2048 = 2
+            Size4096 = 3
+            Original = 4
+        End Enum
+
+        Private Shared ReadOnly iTextureLimits As Integer() = {-1, 1024, 2048, 4096, 0}
+
+        Public Property ChunkTextureQuality As ChunkTextureQualityEnum
+            Get
+                If My.Application.Settings Is Nothing Then Return ChunkTextureQualityEnum.Automatic
+                Dim iLimit As Integer = My.Application.Settings.GetSetting("holos.obj.texturelimit", -1)
+                Return CType(Math.Max(0, Array.IndexOf(iTextureLimits, iLimit)), ChunkTextureQualityEnum)
+            End Get
+            Set(value As ChunkTextureQualityEnum)
+                If ChunkTextureQuality <> value Then
+                    Call My.Application.Settings.SetSetting("holos.obj.texturelimit", iTextureLimits(value))
+                End If
+            End Set
+        End Property
+
+        Friend ReadOnly Property ChunkTextureLimit As Integer
+            Get
+                Return iTextureLimits(ChunkTextureQuality)
+            End Get
+        End Property
+
+        Public Property ChunkLod As Boolean
+            Get
+                Return My.Application.Settings Is Nothing OrElse CBool(My.Application.Settings.GetSetting("holos.obj.lod", True))
+            End Get
+            Set(value As Boolean)
+                If ChunkLod <> value Then Call My.Application.Settings.SetSetting("holos.obj.lod", value)
+            End Set
+        End Property
+
+        Public Property ChunkPlain As Boolean
+            Get
+                Return My.Application.Settings Is Nothing OrElse CBool(My.Application.Settings.GetSetting("holos.obj.plain", True))
+            End Get
+            Set(value As Boolean)
+                If ChunkPlain <> value Then Call My.Application.Settings.SetSetting("holos.obj.plain", value)
+            End Set
+        End Property
+
         Public Property DrawChunks As Boolean
             Get
                 Return bDrawChunks

@@ -14207,7 +14207,7 @@ Friend Class frmMain2
         o3DDesignSurface = New cDesignSurfaceControl
         Call pUIAppendDesign3DPropertyControl(o3DDesignSurface, 242)
         o3DDesignModel = New cDesign3DModelControl
-        Call pUIAppendDesign3DPropertyControl(o3DDesignModel, 544)
+        Call pUIAppendDesign3DPropertyControl(o3DDesignModel, 622)
         o3DAltitudeAmplification = New cDesign3DElevationFactor
         Call pUIAppendDesign3DPropertyControl(o3DAltitudeAmplification, 32)
 

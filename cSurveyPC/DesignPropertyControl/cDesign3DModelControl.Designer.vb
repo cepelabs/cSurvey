@@ -51,6 +51,10 @@ Partial Class cDesign3DModelControl
         Me.chkChunkColorGray = New DevExpress.XtraEditors.CheckEdit()
         Me.cboChunkColoringMode = New DevExpress.XtraEditors.ComboBoxEdit()
         Me.lblChunkColoringMode = New DevExpress.XtraEditors.LabelControl()
+        Me.lblChunkTextureQuality = New DevExpress.XtraEditors.LabelControl()
+        Me.cboChunkTextureQuality = New DevExpress.XtraEditors.ComboBoxEdit()
+        Me.chkChunkLod = New DevExpress.XtraEditors.CheckEdit()
+        Me.chkChunkPlain = New DevExpress.XtraEditors.CheckEdit()
         Me.cboChunkCutMode = New DevExpress.XtraEditors.ComboBoxEdit()
         Me.lblChunkCutMode = New DevExpress.XtraEditors.LabelControl()
         CType(Me.chkDesignPlot.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -80,6 +84,9 @@ Partial Class cDesign3DModelControl
         Me.pnlChunk.SuspendLayout()
         CType(Me.chkChunkColorGray.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.cboChunkColoringMode.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.cboChunkTextureQuality.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.chkChunkLod.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(Me.chkChunkPlain.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.cboChunkCutMode.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
@@ -294,6 +301,10 @@ Partial Class cDesign3DModelControl
         Me.pnlChunk.Controls.Add(Me.chkChunkColorGray)
         Me.pnlChunk.Controls.Add(Me.cboChunkColoringMode)
         Me.pnlChunk.Controls.Add(Me.lblChunkColoringMode)
+        Me.pnlChunk.Controls.Add(Me.lblChunkTextureQuality)
+        Me.pnlChunk.Controls.Add(Me.cboChunkTextureQuality)
+        Me.pnlChunk.Controls.Add(Me.chkChunkLod)
+        Me.pnlChunk.Controls.Add(Me.chkChunkPlain)
         Me.pnlChunk.Name = "pnlChunk"
         '
         'chkChunkColorGray
@@ -339,6 +350,42 @@ Partial Class cDesign3DModelControl
         resources.ApplyResources(Me.lblChunkCutMode, "lblChunkCutMode")
         Me.lblChunkCutMode.Name = "lblChunkCutMode"
         '
+        '
+        'lblChunkTextureQuality
+        '
+        resources.ApplyResources(Me.lblChunkTextureQuality, "lblChunkTextureQuality")
+        Me.lblChunkTextureQuality.Name = "lblChunkTextureQuality"
+        Me.lblChunkTextureQuality.Appearance.Font = CType(resources.GetObject("cboChunkColoringMode.Properties.Appearance.Font"), System.Drawing.Font)
+        Me.lblChunkTextureQuality.Appearance.Options.UseFont = True
+        '
+        'cboChunkTextureQuality
+        '
+        resources.ApplyResources(Me.cboChunkTextureQuality, "cboChunkTextureQuality")
+        Me.cboChunkTextureQuality.Name = "cboChunkTextureQuality"
+        Me.cboChunkTextureQuality.Properties.Appearance.Font = CType(resources.GetObject("cboChunkColoringMode.Properties.Appearance.Font"), System.Drawing.Font)
+        Me.cboChunkTextureQuality.Properties.Appearance.Options.UseFont = True
+        Me.cboChunkTextureQuality.Properties.Buttons.AddRange(New DevExpress.XtraEditors.Controls.EditorButton() {New DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)})
+        Me.cboChunkTextureQuality.Properties.Items.AddRange(New Object() {resources.GetString("cboChunkTextureQuality.Properties.Items"), resources.GetString("cboChunkTextureQuality.Properties.Items1"), resources.GetString("cboChunkTextureQuality.Properties.Items2"), resources.GetString("cboChunkTextureQuality.Properties.Items3"), resources.GetString("cboChunkTextureQuality.Properties.Items4")})
+        Me.cboChunkTextureQuality.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        '
+        'chkChunkLod
+        '
+        resources.ApplyResources(Me.chkChunkLod, "chkChunkLod")
+        Me.chkChunkLod.Name = "chkChunkLod"
+        Me.chkChunkLod.Properties.Appearance.Font = CType(resources.GetObject("cboChunkColoringMode.Properties.Appearance.Font"), System.Drawing.Font)
+        Me.chkChunkLod.Properties.Appearance.Options.UseFont = True
+        Me.chkChunkLod.Properties.AutoWidth = True
+        Me.chkChunkLod.Properties.Caption = resources.GetString("chkChunkLod.Properties.Caption")
+        '
+        'chkChunkPlain
+        '
+        resources.ApplyResources(Me.chkChunkPlain, "chkChunkPlain")
+        Me.chkChunkPlain.Name = "chkChunkPlain"
+        Me.chkChunkPlain.Properties.Appearance.Font = CType(resources.GetObject("cboChunkColoringMode.Properties.Appearance.Font"), System.Drawing.Font)
+        Me.chkChunkPlain.Properties.Appearance.Options.UseFont = True
+        Me.chkChunkPlain.Properties.AutoWidth = True
+        Me.chkChunkPlain.Properties.Caption = resources.GetString("chkChunkPlain.Properties.Caption")
+        '
         'cDesign3DModelControl
         '
         resources.ApplyResources(Me, "$this")
@@ -380,6 +427,9 @@ Partial Class cDesign3DModelControl
         Me.pnlChunk.PerformLayout()
         CType(Me.chkChunkColorGray.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.cboChunkColoringMode.Properties, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.cboChunkTextureQuality.Properties, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.chkChunkLod.Properties, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(Me.chkChunkPlain.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.cboChunkCutMode.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
         Me.PerformLayout()
@@ -413,6 +463,10 @@ Partial Class cDesign3DModelControl
     Friend WithEvents chkChunkColorGray As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents cboChunkColoringMode As DevExpress.XtraEditors.ComboBoxEdit
     Friend WithEvents lblChunkColoringMode As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents lblChunkTextureQuality As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents cboChunkTextureQuality As DevExpress.XtraEditors.ComboBoxEdit
+    Friend WithEvents chkChunkLod As DevExpress.XtraEditors.CheckEdit
+    Friend WithEvents chkChunkPlain As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents cboChunkCutMode As DevExpress.XtraEditors.ComboBoxEdit
     Friend WithEvents lblChunkCutMode As DevExpress.XtraEditors.LabelControl
 End Class

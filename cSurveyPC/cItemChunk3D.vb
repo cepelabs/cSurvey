@@ -157,24 +157,26 @@ Namespace cSurvey.Design.Items
         Private Shared ReadOnly oImportLock As New SemaphoreSlim(1, 1)
 
         Friend Async Function PrepareDisplayAsync(limit As Integer, token As CancellationToken) As Task
-            If HasDisplayModel AndAlso DisplayLimit = limit Then Return
-            Await oImportLock.WaitAsync(token)
+            'Camera changes routinely supersede work. Exit normally even when stepping in the debugger.
+            If token.IsCancellationRequested Then Return
+            Await oImportLock.WaitAsync()
             Try
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested OrElse (HasDisplayModel AndAlso DisplayLimit = limit) Then Return
                 If HasDisplayModel Then
                     Dim textures = displayTextures
-                    Dim apply As Action = Await Task.Run(Function() textures.PrepareLimit(limit, token), token)
-                    token.ThrowIfCancellationRequested()
+                    Dim apply As Action = Await Task.Run(Function() textures.PrepareLimit(limit, token))
+                    If token.IsCancellationRequested OrElse apply Is Nothing Then Return
                     apply()
                 Else
                     Dim textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures = Nothing
                     Dim files = oModelFiles
                     Dim frozen As Model3DGroup = Await Task.Run(Function()
                                                                    Dim model = ImportModel(files, limit, textures, token)
+                                                                   If model Is Nothing Then Return Nothing
                                                                    model.Freeze()
                                                                    Return model
-                                                               End Function, token)
-                    token.ThrowIfCancellationRequested()
+                                                               End Function)
+                    If token.IsCancellationRequested OrElse frozen Is Nothing Then Return
                     oSourceModel = textures.Attach(frozen)
                     displayTextures = textures
                 End If
@@ -188,12 +190,13 @@ Namespace cSurvey.Design.Items
         End Function
 
         Private Shared Function ImportModel(files As cModelFiles3D, limit As Integer, ByRef textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures, token As CancellationToken) As Model3DGroup
+            If token.IsCancellationRequested Then Return Nothing
             Dim sTempPath As String = files.WriteAll(IO.Path.GetTempPath)
             Try
                 Dim importer As New ModelImporter()
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return Nothing
                 Dim loaded = importer.Load(IO.Path.Combine(sTempPath, files.MainFile), System.Windows.Threading.Dispatcher.CurrentDispatcher)
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return Nothing
                 textures = New HelixToolkit.Wpf.cSurveySpecialized.ObjTextures(loaded, AddressOf files.TextureData, limit)
                 Return loaded
             Finally

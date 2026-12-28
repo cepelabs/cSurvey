@@ -719,7 +719,7 @@ Friend Class cHolosViewer
                 Where(Function(change) change.Target <> change.Chunk.DisplayLimit).
                 OrderBy(Function(change) change.Target - change.Chunk.DisplayLimit).ToList()
             For Each change In changes
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return
                 Await change.Chunk.PrepareDisplayAsync(change.Target, token)
             Next
         Catch ex As OperationCanceledException When token.IsCancellationRequested
@@ -768,20 +768,18 @@ Friend Class cHolosViewer
         Dim previewLimit As Integer = If(textureLimit = 0, 256, Math.Min(256, textureLimit))
         'Reuse loaded geometry first. Import only one new block at a time.
         For Each chunk In chunks.OrderByDescending(Function(item) item.HasDisplayModel).ThenBy(Function(item) item.ModelFiles.ModelSize)
-            token.ThrowIfCancellationRequested()
-            pLoadProgress("OBJ", count, chunks.Count)
+            If token.IsCancellationRequested Then Return False
+            pLoadProgress(GetLocalizedString("holos.progress6"), count, chunks.Count)
             Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
-            token.ThrowIfCancellationRequested()
+            If token.IsCancellationRequested Then Return False
             Try
                 If Not chunk.HasDisplayModel Then Await chunk.PrepareDisplayAsync(previewLimit, token)
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return False
                 pAddChunk(chunk, options)
                 If chunk.DisplayLimit <> pTextureTarget(chunk) Then upgrades.Add(chunk)
                 If oChunks.Count = 1 AndAlso iRedrawCount = 1 AndAlso oAll.Children.Count = 1 Then ZoomExtents()
-            Catch ex As OperationCanceledException
-                Throw
             Catch ex As Exception
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return False
                 failed = True
                 oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
             End Try
@@ -790,21 +788,19 @@ Friend Class cHolosViewer
 
         count = 0
         For Each chunk In upgrades.OrderByDescending(Function(item) pTextureTarget(item))
-            token.ThrowIfCancellationRequested()
-            pLoadProgress("Texture", count, upgrades.Count)
+            If token.IsCancellationRequested Then Return False
+            pLoadProgress(GetLocalizedString("holos.progress7"), count, upgrades.Count)
             Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
             Try
                 Await chunk.PrepareDisplayAsync(pTextureTarget(chunk), token)
-            Catch ex As OperationCanceledException
-                Throw
             Catch ex As Exception
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return False
                 failed = True
                 oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
             End Try
             count += 1
         Next
-        Return Not failed
+        Return Not failed AndAlso Not token.IsCancellationRequested
     End Function
 
     Public Async Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
@@ -858,7 +854,7 @@ Friend Class cHolosViewer
         Dim success As Boolean = True
         Try
             RaiseEvent OnInvalidate(Me, EventArgs.Empty)
-            token.ThrowIfCancellationRequested()
+            If token.IsCancellationRequested Then Return
             If oSurvey.Properties.Origin <> "" Then
                 Dim oList As List(Of ModelVisual3D) = New List(Of ModelVisual3D)
                 If PaintOptions.DrawPlot OrElse PaintOptions.DrawModel OrElse PaintOptions.DrawChunks Then
@@ -874,7 +870,7 @@ Friend Class cHolosViewer
                     End If
                     If PaintOptions.DrawChunks Then Call pSetChunkQuality(PaintOptions, Selection, chunks)
                     Call pCaves(PaintOptions, Selection)
-                    token.ThrowIfCancellationRequested()
+                    If token.IsCancellationRequested Then Return
                     Call oList.AddRange(oCaves)
                 End If
 
@@ -901,17 +897,17 @@ Friend Class cHolosViewer
                 For Each ohotspot As cHotSpot In oCavesHotSpots.Values
                     Call oHotSpots.Add(ohotspot.Model, ohotspot)
                 Next
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return
                 Call pSetCamera()
                 If iRedrawCount = 1 AndAlso oList.Count > 0 AndAlso mainViewport.ActualWidth > 0 Then ResetScene()
                 firstSceneMs = buildClock.Elapsed.TotalMilliseconds
-                If chunks.Count > 0 Then pLoadProgress("OBJ", 0, chunks.Count)
+                If chunks.Count > 0 Then pLoadProgress(GetLocalizedString("holos.progress6"), 0, chunks.Count)
                 'Let WPF present the centerline and cave before adding the other layers.
                 Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
-                token.ThrowIfCancellationRequested()
+                If token.IsCancellationRequested Then Return
                 If PaintOptions.SurfaceOptions.DrawSurface Then
                     Call pSurface(PaintOptions)
-                    token.ThrowIfCancellationRequested()
+                    If token.IsCancellationRequested Then Return
                     For Each oSurfaceVisual As ModelVisual3D In oSurfaces
                         oAll.Children.Add(oSurfaceVisual)
                     Next
@@ -923,7 +919,7 @@ Friend Class cHolosViewer
                 End If
                 If chunks.Count > 0 Then success = Await pLoadChunks(chunks, PaintOptions, token)
             End If
-            token.ThrowIfCancellationRequested()
+            If token.IsCancellationRequested Then Return
         Catch ex As OperationCanceledException When token.IsCancellationRequested
             Return
         Catch ex As Exception

@@ -142,18 +142,19 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             return new EmissiveMaterial(image) { Color = emissive.Color };
         }
 
-        // Decode without touching any UI-owned brush. Only the returned action binds it.
+        // A superseded request returns null. Only the UI action may publish a complete batch.
         public Action PrepareLimit(int limit, System.Threading.CancellationToken token)
         {
             var decoded = new Dictionary<Entry, BitmapImage>();
             foreach (var entry in entries.Values)
             {
-                token.ThrowIfCancellationRequested();
+                if (token.IsCancellationRequested) return null;
                 decoded.Add(entry, entry.Decode(limit));
             }
+            if (token.IsCancellationRequested) return null;
             return () =>
             {
-                token.ThrowIfCancellationRequested();
+                if (token.IsCancellationRequested) return;
                 long pixels = 0;
                 foreach (var pair in decoded)
                 {

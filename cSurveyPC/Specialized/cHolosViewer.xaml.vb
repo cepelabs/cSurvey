@@ -672,8 +672,24 @@ Friend Class cHolosViewer
 
     Public Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
         Dim buildClock = System.Diagnostics.Stopwatch.StartNew()
+        lastMapOnly = False
         If Survey Is oSurvey Then
             iRedrawCount += 1
+            If Not bModelOutline AndAlso (iInvalidated And Not InvalidateType.CameraMove) = InvalidateType.SurfaceTexture AndAlso
+                oSurfaceModel IsNot Nothing AndAlso PaintOptions.SurfaceOptions.DrawSurface AndAlso
+                Not Survey.Invalidated Then
+                Try
+                    Using image As Bitmap = GetSurfaceImage(Survey, PaintOptions.SurfaceOptions, Survey.Properties.ThreeDSurfaceTextureLod)
+                        lastMapOnly = oSurfaceModel.ReplaceMap(image, 1 - PaintOptions.SurfaceOptions.Elevation.Transparency)
+                    End Using
+                Catch ex As Exception
+                    System.Diagnostics.Trace.TraceWarning(ex.Message)
+                End Try
+                If lastMapOnly Then
+                    CompleteRedraw(buildClock)
+                    Return
+                End If
+            End If
         Else
             oSurvey = Survey
             iRedrawCount = 1
@@ -758,17 +774,21 @@ Friend Class cHolosViewer
 
             If iRedrawCount = 1 Then Dim oTimer As System.Threading.Timer = New System.Threading.Timer(AddressOf pResetSceneCallback, Nothing, 2000, System.Threading.Timeout.Infinite)
 
-            buildMs = buildClock.Elapsed.TotalMilliseconds
-            geometryDirty = True
-            RaiseEvent OnRedrawComplete(Me, New EventArgs)
-            iInvalidated = InvalidateType.None
-            pnlInvalidated.Visibility = Windows.Visibility.Hidden
-            RaiseEvent OnInvalidate(Me, EventArgs.Empty)
+            CompleteRedraw(buildClock)
         Catch ex As Exception
             Call oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
             Call Invalidate(InvalidateType.Error)
             RaiseEvent OnRedrawComplete(Me, EventArgs.Empty)
         End Try
+    End Sub
+
+    Private Sub CompleteRedraw(buildClock As System.Diagnostics.Stopwatch)
+        buildMs = buildClock.Elapsed.TotalMilliseconds
+        geometryDirty = True
+        RaiseEvent OnRedrawComplete(Me, New EventArgs)
+        iInvalidated = InvalidateType.None
+        pnlInvalidated.Visibility = Windows.Visibility.Hidden
+        RaiseEvent OnInvalidate(Me, EventArgs.Empty)
     End Sub
 
     Private Function pGetPoint3d(X As Double, Y As Double, Z As Double, Optional fX As Double = 1, Optional fY As Double = 1, Optional fZ As Double = 1) As Point3D
@@ -1174,9 +1194,13 @@ Friend Class cHolosViewer
     '    End Using
     'End Sub
 
+    Private exporting As Boolean
+
     Public Sub Export(Optional Filename As String = "")
-        EndMotion()
+        If exporting Then Return
+        exporting = True
         Try
+            EndMotion()
             Dim sSaveFilename As String = Filename
             If sSaveFilename = "" Then
                 Using osfd As SaveFileDialog = New SaveFileDialog
@@ -1203,6 +1227,8 @@ Friend Class cHolosViewer
             End If
         Catch ex As Exception
             Call cSurvey.UIHelpers.Dialogs.Msgbox(modMain.GetLocalizedString("holos.warning1"), vbOKOnly, modMain.GetLocalizedString("holos.warningtitle"))
+        Finally
+            exporting = False
         End Try
     End Sub
 
@@ -2202,6 +2228,7 @@ Friend Class cHolosViewer
                                 Dim oChunkHotSpot As cHotSpot = New cHotSpot(oChunkModel, oChunk)
                                 oChunksHotSpots.Add(oChunkModel, oChunkHotSpot)
                                 oChunks.Add(oChunk, oChunkModel)
+                                objLods.Add(oChunk, New ObjNavigation(oChunkModel))
                             End If
                         End If
                     Next
@@ -2332,6 +2359,7 @@ Friend Class cHolosViewer
 
     Private Sub pClearViewport()
         StopNavigation()
+        objLods.Clear()
         If oOutlineUpdateTimer IsNot Nothing Then
             oOutlineUpdateTimer.Stop()
             oOutlineUpdateTimer.Dispose()
@@ -2419,14 +2447,7 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub mainViewport_CameraChanged(sender As Object, e As RoutedEventArgs) Handles mainViewport.CameraChanged
-        If IsVisible AndAlso terrainLodToggle IsNot Nothing AndAlso terrainLodToggle.IsChecked.GetValueOrDefault() AndAlso oSurfaceModel IsNot Nothing Then
-            motionDelay.Stop()
-            If Not terrainPreview Then
-                terrainPreview = oSurfaceModel.SetPreview(True)
-                If terrainPreview Then geometryDirty = True
-            End If
-            If terrainPreview Then motionDelay.Start()
-        End If
+        If IsVisible AndAlso Not exporting AndAlso oAll IsNot Nothing Then BeginMotion()
         Dim oPoint1 As Point3D = mainViewport.Camera.Position
         Dim oV1 As Vector3D = mainViewport.Camera.LookDirection
         Dim c1 As Single = Math.Sqrt(oV1.X ^ 2 + oV1.Y ^ 2)
@@ -2449,6 +2470,7 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub mainViewport_MouseLeftButtonDown(sender As Object, e As Input.MouseButtonEventArgs) Handles mainViewport.MouseLeftButtonDown
+        EndMotion()
         Dim oModel As ModelVisual3D = pHitTest(e.GetPosition(mainViewport))
         If oModel Is Nothing Then
             Dim oItemSelectEventsArgs As cItemSelectEventArgs = New cItemSelectEventArgs(Nothing)
@@ -2467,6 +2489,9 @@ Friend Class cHolosViewer
 
     Private WithEvents hoverDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(65)}
     Private WithEvents motionDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(220)}
+    Private ReadOnly objLods As New Dictionary(Of cItemChunk3D, ObjNavigation)
+    Private objPreviews As Integer
+    Private lastMapOnly As Boolean
     Private terrainPreview As Boolean
     Private measuring As Boolean
     Private ReadOnly frameClock As New System.Diagnostics.Stopwatch()
@@ -2509,6 +2534,9 @@ Friend Class cHolosViewer
             CountVisual(oAll)
             geometryDirty = False
         End If
+        Dim objState As String = If(oChunks.Count = 0, "-", If(objLods.Count = 0, "cut/full", "full"))
+        If objLods.Values.Any(Function(entry) entry.Preparing) Then objState = "building"
+        If objPreviews > 0 Then objState = "LOD " & objPreviews.ToString()
         perfText.Text = $"WPF FPS     {fps,10:F1}" & vbCrLf &
                         $"Redraw ms   {buildMs,10:F1}" & vbCrLf &
                         $"Redraw #    {iRedrawCount,10:N0}" & vbCrLf &
@@ -2517,6 +2545,8 @@ Friend Class cHolosViewer
                         $"Meshes      {meshCount,10:N0}" & vbCrLf &
                         $"Vertices    {vertices,10:N0}" & vbCrLf &
                         $"Triangles   {triangles,10:N0}" & vbCrLf &
+                        $"OBJ         {objState,10}" & vbCrLf &
+                        "Update      " & If(lastMapOnly, "       map", "     scene") & vbCrLf &
                         "Terrain     " & If(oSurfaceModel Is Nothing, "         -", If(terrainPreview, "   preview", "      full"))
     End Sub
 
@@ -2576,8 +2606,36 @@ Friend Class cHolosViewer
         EndMotion()
     End Sub
 
-    Private Sub EndMotion() Handles motionDelay.Tick, terrainLodToggle.Unchecked
+    Private Sub BeginMotion()
+        Dim starting = Not motionDelay.IsEnabled
         motionDelay.Stop()
+        If starting Then
+            'Skip transparency reordering during a drag, restore it once the camera settles.
+            If oAll IsNot Nothing Then oAll.IsSorting = False
+            If terrainLodToggle.IsChecked.GetValueOrDefault() AndAlso oSurfaceModel IsNot Nothing Then
+                terrainPreview = oSurfaceModel.SetPreview(True)
+                If terrainPreview Then geometryDirty = True
+            End If
+            If objLodToggle.IsChecked.GetValueOrDefault() Then
+                For Each entry In objLods.Values
+                    If entry.SetPreview(True) Then objPreviews += 1
+                Next
+                If objPreviews > 0 Then geometryDirty = True
+            End If
+        End If
+        motionDelay.Start()
+    End Sub
+
+    Private Sub EndMotion() Handles motionDelay.Tick, terrainLodToggle.Unchecked, objLodToggle.Unchecked
+        motionDelay.Stop()
+        If objPreviews > 0 Then
+            For Each entry In objLods.Values
+                entry.SetPreview(False)
+            Next
+            objPreviews = 0
+            geometryDirty = True
+        End If
+        If oAll IsNot Nothing AndAlso Not oAll.IsSorting Then oAll.IsSorting = True
         If terrainPreview Then
             If oSurfaceModel IsNot Nothing Then oSurfaceModel.SetPreview(False)
             terrainPreview = False
@@ -2636,6 +2694,8 @@ Friend Class cHolosViewer
         If oAll IsNot Nothing Then oAll.Children.Remove(oModel)
         oHotSpots.Remove(oModel)
         oChunksHotSpots.Remove(oModel)
+        EndMotion()
+        objLods.Remove(Chunk)
         oChunks.Remove(Chunk)
         geometryDirty = True
     End Sub

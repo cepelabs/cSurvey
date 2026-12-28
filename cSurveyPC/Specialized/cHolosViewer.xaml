@@ -66,6 +66,7 @@
                 <StackPanel>
                     <TextBlock Text="HOLOS   /   WPF" Foreground="#72E4D2" FontWeight="Bold" Margin="0,0,0,6"/>
                     <CheckBox x:Name="terrainLodToggle" Content="Terrain LOD" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="objLodToggle" Content="OBJ LOD" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
                     <TextBlock x:Name="perfText" Foreground="White" FontFamily="Consolas" FontSize="13"/>
                 </StackPanel>
             </Border>

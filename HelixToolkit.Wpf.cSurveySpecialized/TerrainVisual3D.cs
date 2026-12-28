@@ -68,6 +68,21 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             ((TerrainVisual3D)obj).UpdateModel();
         }
 
+        // A map-to-map edit leaves the grid and both sets of UVs unchanged.
+        public bool ReplaceMap(System.Drawing.Bitmap image, double opacity)
+        {
+            if (image == null || !(oTerrainModel.Texture is MapTexture)) return false;
+            var map = new MapTexture(image, opacity)
+            {
+                Left = oTerrainModel.Left, Right = oTerrainModel.Right,
+                Top = oTerrainModel.Top, Bottom = oTerrainModel.Bottom
+            };
+            oTerrainModel.Texture = map;
+            fullModel.Material = fullModel.BackMaterial = map.Material;
+            if (preview != null) preview.Material = preview.BackMaterial = map.Material;
+            return true;
+        }
+
         public void UpdateTexture()
         {
             GeometryModel3D oModel = fullModel;

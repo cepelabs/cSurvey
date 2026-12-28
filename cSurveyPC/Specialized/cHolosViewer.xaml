@@ -61,5 +61,15 @@
                 </StackPanel>
             </Button>
         </Grid>
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
+            <Border x:Name="perfPanel" Visibility="Collapsed" Background="#EB142334" Padding="12" CornerRadius="5">
+                <StackPanel>
+                    <TextBlock Text="HOLOS   /   WPF" Foreground="#72E4D2" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <CheckBox x:Name="terrainLodToggle" Content="Terrain LOD" Foreground="White" IsChecked="True" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="perfText" Foreground="White" FontFamily="Consolas" FontSize="13"/>
+                </StackPanel>
+            </Border>
+            <ToggleButton x:Name="perfToggle" Content="FPS" HorizontalAlignment="Right" Margin="0,4,0,0" Padding="8,3" ToolTip="3D diagnostics"/>
+        </StackPanel>
     </Grid>
 </UserControl>

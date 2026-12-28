@@ -576,7 +576,7 @@ Friend Class cHolosViewer
         If iInvalidated <> (iInvalidated Or Invalidate) Then
             iInvalidated = iInvalidated Or Invalidate
 
-            If iInvalidated = InvalidateType.CameraMove Then
+            If iInvalidated = InvalidateType.CameraMove AndAlso bModelOutline AndAlso Not bModelOutlineDisabled Then
                 If (oOutlineUpdateTimer Is Nothing) Then
                     oOutlineUpdateTimer = New System.Windows.Forms.Timer
                     oOutlineUpdateTimer.Interval = 250
@@ -671,6 +671,7 @@ Friend Class cHolosViewer
     End Sub
 
     Public Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
+        Dim buildClock = System.Diagnostics.Stopwatch.StartNew()
         If Survey Is oSurvey Then
             iRedrawCount += 1
         Else
@@ -730,7 +731,6 @@ Friend Class cHolosViewer
                 'selectors model contains object for hittest...this objects have to be hittested but not visible...is it possible?
                 If Not IsNothing(oSelectors) Then Call oList.Add(oSelectors)
 
-                If oAll IsNot Nothing Then Call oAll.Children.Clear()
 
                 oAll = New SortingVisual3D
                 oAll.CheckForOpaqueVisuals = True
@@ -758,6 +758,8 @@ Friend Class cHolosViewer
 
             If iRedrawCount = 1 Then Dim oTimer As System.Threading.Timer = New System.Threading.Timer(AddressOf pResetSceneCallback, Nothing, 2000, System.Threading.Timeout.Infinite)
 
+            buildMs = buildClock.Elapsed.TotalMilliseconds
+            geometryDirty = True
             RaiseEvent OnRedrawComplete(Me, New EventArgs)
             iInvalidated = InvalidateType.None
             pnlInvalidated.Visibility = Windows.Visibility.Hidden
@@ -1173,6 +1175,7 @@ Friend Class cHolosViewer
     'End Sub
 
     Public Sub Export(Optional Filename As String = "")
+        EndMotion()
         Try
             Dim sSaveFilename As String = Filename
             If sSaveFilename = "" Then
@@ -2252,6 +2255,7 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub pCavesOutline()
+        geometryDirty = True
         If bModelOutline AndAlso Not bModelOutlineDisabled Then
             Call oSurvey.RaiseOnProgressEvent("3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Progress, modMain.GetLocalizedString("holos.outlinerenderingtext"), 0)
             For Each line As HelixToolkit.Wpf.LinesVisual3D In oModelOutline
@@ -2327,6 +2331,17 @@ Friend Class cHolosViewer
     'End Sub
 
     Private Sub pClearViewport()
+        StopNavigation()
+        If oOutlineUpdateTimer IsNot Nothing Then
+            oOutlineUpdateTimer.Stop()
+            oOutlineUpdateTimer.Dispose()
+            oOutlineUpdateTimer = Nothing
+        End If
+        geometryDirty = True
+        If oAll IsNot Nothing Then oAll.Children.Clear()
+        oModelOutline.Clear()
+        oAll = Nothing
+        oHotSpots.Clear()
         oSurfaceModel = Nothing
         mainViewport.Children.Clear()
         'mainViewport.Background = Media.Brushes.Black
@@ -2377,9 +2392,20 @@ Friend Class cHolosViewer
 
     Private oHitTestResult As List(Of Visual3D) = New List(Of Visual3D)
 
+    Private Function FilterSurface(candidate As DependencyObject) As Media.HitTestFilterBehavior
+        'The result callback already ignores terrain. Avoid intersecting its triangles at all.
+        If candidate Is oSurfaceModel Then Return Media.HitTestFilterBehavior.ContinueSkipSelfAndChildren
+        Return Media.HitTestFilterBehavior.Continue
+    End Function
+
     Private Function pHitTest(Point As Windows.Point) As ModelVisual3D
+        Dim watch = If(measuring, System.Diagnostics.Stopwatch.StartNew(), Nothing)
         Call oHitTestResult.Clear()
-        Call Media.VisualTreeHelper.HitTest(mainViewport, Nothing, New Media.HitTestResultCallback(AddressOf pHitTestResult), New Media.PointHitTestParameters(Point))
+        Call Media.VisualTreeHelper.HitTest(mainViewport, AddressOf FilterSurface, New Media.HitTestResultCallback(AddressOf pHitTestResult), New Media.PointHitTestParameters(Point))
+        If watch IsNot Nothing Then
+            pickMs = watch.Elapsed.TotalMilliseconds
+            picks += 1
+        End If
         If oHitTestResult.Count Then
             Dim oModel As ModelVisual3D = oHitTestResult(0)
             Return oModel
@@ -2393,12 +2419,24 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub mainViewport_CameraChanged(sender As Object, e As RoutedEventArgs) Handles mainViewport.CameraChanged
+        If IsVisible AndAlso terrainLodToggle IsNot Nothing AndAlso terrainLodToggle.IsChecked.GetValueOrDefault() AndAlso oSurfaceModel IsNot Nothing Then
+            motionDelay.Stop()
+            If Not terrainPreview Then
+                terrainPreview = oSurfaceModel.SetPreview(True)
+                If terrainPreview Then geometryDirty = True
+            End If
+            If terrainPreview Then motionDelay.Start()
+        End If
         Dim oPoint1 As Point3D = mainViewport.Camera.Position
         Dim oV1 As Vector3D = mainViewport.Camera.LookDirection
         Dim c1 As Single = Math.Sqrt(oV1.X ^ 2 + oV1.Y ^ 2)
         Dim sInclination As Single = RadiansToDegree(Math.Atan(c1 / oV1.Z))
         Dim sBearing As Single = modPaint.GetBearing(New PointF(oV1.X, oV1.Y), New PointF(0, 0))
         RaiseEvent OnSceneInfoChange(Me, New cSceneInfoChangeEventArgs(sBearing, sInclination))
+        If oOutlineUpdateTimer IsNot Nothing Then
+            oOutlineUpdateTimer.Stop()
+            oOutlineUpdateTimer.Start()
+        End If
         Call Invalidate(InvalidateType.CameraMove)
     End Sub
 
@@ -2427,8 +2465,148 @@ Friend Class cHolosViewer
         End If
     End Sub
 
+    Private WithEvents hoverDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(65)}
+    Private WithEvents motionDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(220)}
+    Private terrainPreview As Boolean
+    Private measuring As Boolean
+    Private ReadOnly frameClock As New System.Diagnostics.Stopwatch()
+    Private lastFrame As TimeSpan
+    Private frames, picks, meshCount As Integer
+    Private vertices, triangles As Long
+    Private buildMs, pickMs, fps As Double
+    Private geometryDirty As Boolean = True
+
+    Private Sub CountModel(model As Model3D)
+        Dim group = TryCast(model, Model3DGroup)
+        If group IsNot Nothing Then
+            For Each child As Model3D In group.Children
+                CountModel(child)
+            Next
+            Return
+        End If
+        Dim part = TryCast(model, GeometryModel3D)
+        If part Is Nothing Then Return
+        Dim mesh = TryCast(part.Geometry, MeshGeometry3D)
+        If mesh Is Nothing Then Return
+        meshCount += 1
+        vertices += mesh.Positions.Count
+        triangles += If(mesh.TriangleIndices.Count > 0, mesh.TriangleIndices.Count, mesh.Positions.Count) \ 3
+    End Sub
+
+    Private Sub CountVisual(visual As ModelVisual3D)
+        If visual Is Nothing Then Return
+        CountModel(visual.Content)
+        For Each child As Visual3D In visual.Children
+            CountVisual(TryCast(child, ModelVisual3D))
+        Next
+    End Sub
+
+    Private Sub UpdateStats()
+        If geometryDirty Then
+            vertices = 0
+            triangles = 0
+            meshCount = 0
+            CountVisual(oAll)
+            geometryDirty = False
+        End If
+        perfText.Text = $"WPF FPS     {fps,10:F1}" & vbCrLf &
+                        $"Redraw ms   {buildMs,10:F1}" & vbCrLf &
+                        $"Redraw #    {iRedrawCount,10:N0}" & vbCrLf &
+                        $"Hit test ms {pickMs,10:F2}" & vbCrLf &
+                        $"Hit tests   {picks,10:N0}" & vbCrLf &
+                        $"Meshes      {meshCount,10:N0}" & vbCrLf &
+                        $"Vertices    {vertices,10:N0}" & vbCrLf &
+                        $"Triangles   {triangles,10:N0}" & vbCrLf &
+                        "Terrain     " & If(oSurfaceModel Is Nothing, "         -", If(terrainPreview, "   preview", "      full"))
+    End Sub
+
+    Private Sub OnFrame(sender As Object, args As EventArgs)
+        Dim stamp = DirectCast(args, Media.RenderingEventArgs).RenderingTime
+        If stamp = lastFrame Then Return
+        lastFrame = stamp
+        frames += 1
+        If frameClock.ElapsedMilliseconds < 500 Then Return
+        fps = frames / frameClock.Elapsed.TotalSeconds
+        frameClock.Restart()
+        frames = 0
+        UpdateStats()
+    End Sub
+
+    Private Sub SetMetrics(active As Boolean)
+        If active = measuring Then Return
+        measuring = active
+        If active Then
+            geometryDirty = True
+            frames = 0
+            picks = 0
+            fps = 0
+            pickMs = 0
+            UpdateStats()
+            frameClock.Restart()
+            AddHandler Media.CompositionTarget.Rendering, AddressOf OnFrame
+        Else
+            RemoveHandler Media.CompositionTarget.Rendering, AddressOf OnFrame
+            frameClock.Stop()
+        End If
+    End Sub
+
+    Private Sub MetricsClick(sender As Object, e As RoutedEventArgs) Handles perfToggle.Click
+        Dim enabled = perfToggle.IsChecked.GetValueOrDefault()
+        perfPanel.Visibility = If(enabled, Visibility.Visible, Visibility.Collapsed)
+        SetMetrics(enabled AndAlso IsVisible)
+    End Sub
+
+    Private Sub MetricsVisibility(sender As Object, e As DependencyPropertyChangedEventArgs) Handles Me.IsVisibleChanged
+        If perfToggle Is Nothing Then Return
+        SetMetrics(IsVisible AndAlso IsLoaded AndAlso perfToggle.IsChecked.GetValueOrDefault())
+        If Not IsVisible Then StopNavigation()
+    End Sub
+
+    Private Sub ViewerLoaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
+        SetMetrics(IsVisible AndAlso perfToggle.IsChecked.GetValueOrDefault())
+    End Sub
+
+    Private Sub ViewerUnloaded(sender As Object, e As RoutedEventArgs) Handles Me.Unloaded
+        SetMetrics(False)
+        StopNavigation()
+    End Sub
+
+    Private Sub StopNavigation()
+        hoverDelay.Stop()
+        EndMotion()
+    End Sub
+
+    Private Sub EndMotion() Handles motionDelay.Tick, terrainLodToggle.Unchecked
+        motionDelay.Stop()
+        If terrainPreview Then
+            If oSurfaceModel IsNot Nothing Then oSurfaceModel.SetPreview(False)
+            terrainPreview = False
+            geometryDirty = True
+        End If
+    End Sub
+
+    Private Sub LeaveViewport() Handles mainViewport.MouseLeave
+        hoverDelay.Stop()
+        Cursor = Input.Cursors.Arrow
+    End Sub
+
     Private Sub mainViewport_MouseMove(sender As Object, e As Input.MouseEventArgs) Handles mainViewport.MouseMove
-        Dim oModel As ModelVisual3D = pHitTest(e.GetPosition(mainViewport))
+        hoverDelay.Stop()
+        If e.LeftButton = MouseButtonState.Pressed OrElse e.RightButton = MouseButtonState.Pressed OrElse e.MiddleButton = MouseButtonState.Pressed Then
+            Cursor = Input.Cursors.Arrow
+            Return
+        End If
+        If oHotSpots.Count > 0 Then hoverDelay.Start()
+    End Sub
+
+    Private Sub HoverTick() Handles hoverDelay.Tick
+        hoverDelay.Stop()
+        If Not mainViewport.IsMouseOver OrElse Input.Mouse.Captured IsNot Nothing Then Return
+        If motionDelay.IsEnabled Then
+            hoverDelay.Start()
+            Return
+        End If
+        Dim oModel As ModelVisual3D = pHitTest(Input.Mouse.GetPosition(mainViewport))
         If oModel Is Nothing Then
             Cursor = System.Windows.Input.Cursors.Arrow
         Else
@@ -2441,34 +2619,25 @@ Friend Class cHolosViewer
         End If
     End Sub
 
-    Private Function pTraverseHotSpot(Model As ModelVisual3D, Parent As ModelVisual3D) As Boolean
-        If Parent.Children.Contains(Model) Then
-            Return True
-        Else
-            For Each oModel As ModelVisual3D In Parent.Children
-                If pTraverseHotSpot(Model, oModel) Then
-                    Return True
-                End If
-            Next
-            Return False
-        End If
-    End Function
-
     Private Function pTraverseHotSpot(Model As ModelVisual3D) As cHotSpot
-        For Each oModel As ModelVisual3D In oHotSpots.Keys
-            If oModel Is Model Then
-                Return oHotSpots(Model)
-            Else
-                If pTraverseHotSpot(Model, oModel) Then
-                    Return oHotSpots(oModel)
-                End If
-            End If
-        Next
+        'Only the picked visual and its ancestors can own this hotspot.
+        Dim current As DependencyObject = Model
+        While current IsNot Nothing
+            Dim visual = TryCast(current, ModelVisual3D)
+            Dim result As cHotSpot = Nothing
+            If visual IsNot Nothing AndAlso oHotSpots.TryGetValue(visual, result) Then Return result
+            current = Media.VisualTreeHelper.GetParent(current)
+        End While
+        Return Nothing
     End Function
 
     Friend Sub DeleteChunk(Chunk As cItemChunk3D)
         Dim oModel As ModelVisual3D = oChunks(Chunk)
-        Call oAll.Children.Remove(oModel)
+        If oAll IsNot Nothing Then oAll.Children.Remove(oModel)
+        oHotSpots.Remove(oModel)
+        oChunksHotSpots.Remove(oModel)
+        oChunks.Remove(Chunk)
+        geometryDirty = True
     End Sub
 
     Public Sub New()

@@ -70,7 +70,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         public void UpdateTexture()
         {
-            GeometryModel3D oModel = (GeometryModel3D)this.visualChild.Content;
+            GeometryModel3D oModel = fullModel;
 
             TerrainTexture oTexture;
             if (this.Source.Image == null)
@@ -88,9 +88,55 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             }
             oModel.Material = oTexture.Material;
             oModel.BackMaterial = oTexture.Material;
+            if (preview != null && visualChild.Content == preview) SetPreview(true);
         }
 
         TerrainModel oTerrainModel;
+        private GeometryModel3D fullModel;
+        private GeometryModel3D preview;
+
+        // Sample the existing grid, including its boundary and exact texture coordinates.
+        private static GeometryModel3D BuildPreview(GeometryModel3D model, int columns)
+        {
+            var mesh = model.Geometry as MeshGeometry3D;
+            if (mesh == null || mesh.Positions.Count < 120000 || columns < 2 ||
+                mesh.Positions.Count % columns != 0) return null;
+            int rows = mesh.Positions.Count / columns;
+            if (rows < 2) return null;
+            var points = new System.Collections.Generic.List<Point3D>();
+            var uv = new PointCollection();
+            bool mapped = mesh.TextureCoordinates.Count == mesh.Positions.Count;
+            int width = Math.Min(160, columns);
+            int height = Math.Min(160, rows);
+            for (int y = 0; y < height; y++)
+            {
+                int offset = (int)((long)y * (rows - 1) / (height - 1)) * columns;
+                for (int x = 0; x < width; x++)
+                {
+                    int i = offset + (int)((long)x * (columns - 1) / (width - 1));
+                    points.Add(mesh.Positions[i]);
+                    if (mapped) uv.Add(mesh.TextureCoordinates[i]);
+                }
+            }
+            var builder = new MeshBuilder(false, false);
+            builder.AddRectangularMesh(points, width);
+            var reduced = builder.ToMesh();
+            if (mapped) reduced.TextureCoordinates = uv;
+            reduced.Freeze();
+            return new GeometryModel3D { Geometry = reduced };
+        }
+
+        public bool SetPreview(bool navigating)
+        {
+            if (preview == null) return false;
+            if (navigating)
+            {
+                preview.Material = fullModel.Material;
+                preview.BackMaterial = fullModel.BackMaterial;
+            }
+            visualChild.Content = navigating ? preview : fullModel;
+            return navigating;
+        }
 
         /// <summary>
         /// Updates the model.
@@ -115,7 +161,9 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             {
                 oTerrainModel.Texture = new MapTexture(this.Source.Image, this.Source.Opacity) { Left = oTerrainModel.Left, Right = oTerrainModel.Right, Top = oTerrainModel.Top, Bottom = oTerrainModel.Bottom };
             }
-            this.visualChild.Content = oTerrainModel.CreateModel(this.Source.Lod);
+            fullModel = oTerrainModel.CreateModel(this.Source.Lod);
+            preview = BuildPreview(fullModel, oTerrainModel.Width / this.Source.Lod);
+            this.visualChild.Content = fullModel;
         }
 
     }

@@ -19,6 +19,8 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
         private readonly List<Task<MeshGeometry3D>> jobs = new List<Task<MeshGeometry3D>>();
         private Model3DGroup reduced;
         private bool finished;
+        private Model3DGroup plain;
+        private readonly Material navigationMaterial = new DiffuseMaterial(System.Windows.Media.Brushes.SlateGray);
 
         public ObjNavigation(ModelVisual3D visual)
         {
@@ -58,33 +60,42 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         public bool Preparing => !finished && jobs.Exists(job => job != null && !job.IsCompleted);
 
-        public bool SetPreview(bool enabled)
+        public bool SetPreview(bool enabled, bool untextured = true)
         {
             if (!enabled)
             {
-                if (reduced != null && visual.Content == reduced) visual.Content = full;
+                if (visual.Content == reduced || visual.Content == plain) visual.Content = full;
                 return false;
             }
-            if (!finished)
+            if (!finished && !Preparing)
             {
-                if (Preparing) return false;
                 finished = true;
-                if (!jobs.Exists(job => job != null && job.Result != null)) return false;
-                reduced = new Model3DGroup { Transform = full.Transform };
-                for (int i = 0; i < jobs.Count; i++)
-                {
-                    var part = (GeometryModel3D)full.Children[i];
-                    var geometry = jobs[i]?.Result;
-                    reduced.Children.Add(geometry == null ? part : new GeometryModel3D
-                    {
-                        Geometry = geometry, Transform = part.Transform,
-                        Material = part.Material, BackMaterial = part.BackMaterial
-                    });
-                }
+                plain = null; // Rebuild if the first drag preceded mesh simplification.
+                if (jobs.Exists(job => job != null && job.Result != null))
+                    reduced = BuildPreview(false);
             }
-            if (reduced == null) return false;
-            if (visual.Content != reduced) visual.Content = reduced;
+            if (untextured && plain == null) plain = BuildPreview(true);
+            var target = untextured ? plain : reduced;
+            if (target == null) return false;
+            visual.Content = target;
             return true;
+        }
+
+        private Model3DGroup BuildPreview(bool untextured)
+        {
+            var model = new Model3DGroup { Transform = full.Transform };
+            for (int i = 0; i < jobs.Count; i++)
+            {
+                var part = (GeometryModel3D)full.Children[i];
+                var mesh = finished ? jobs[i]?.Result : null;
+                model.Children.Add(new GeometryModel3D
+                {
+                    Geometry = mesh ?? part.Geometry, Transform = part.Transform,
+                    Material = untextured && part.Material != null ? navigationMaterial : part.Material,
+                    BackMaterial = untextured && part.BackMaterial != null ? navigationMaterial : part.BackMaterial
+                });
+            }
+            return model;
         }
 
         // Cluster nearby vertices within one material. Separate distant UV islands

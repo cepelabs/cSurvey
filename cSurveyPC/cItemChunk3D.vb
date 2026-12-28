@@ -55,42 +55,21 @@ Namespace cSurvey.Design.Items
             End Get
         End Property
 
-        Private Sub pChangeMaterial(Brush As ImageBrush)
-            If TypeOf Brush.ImageSource Is BitmapImage Then
-                Dim oImage As BitmapImage = Brush.ImageSource
-                Dim oUri = oImage.UriSource
-                If oUri IsNot Nothing Then
-                    Dim oNewImage As New BitmapImage()
-                    Dim filename = If(oUri.IsAbsoluteUri AndAlso oUri.IsFile, oUri.LocalPath, oUri.ToString())
-                    Using stream As FileStream = File.OpenRead(filename)
-                        oNewImage.BeginInit()
-                        oNewImage.CacheOption = BitmapCacheOption.OnLoad
-                        oNewImage.StreamSource = stream
-                        oNewImage.EndInit()
-                    End Using
-                    If oNewImage.CanFreeze Then oNewImage.Freeze()
-                    Brush.ImageSource = oNewImage
-                End If
-            End If
+        Private displayTextures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures
+
+        Friend Sub SetTextureLimit(limit As Integer)
+            If displayTextures IsNot Nothing Then displayTextures.SetLimit(limit)
         End Sub
 
-        Private Sub pProcessMaterial(Material As Material)
-            If TypeOf Material Is DiffuseMaterial Then
-                Dim oBrush As Brush = DirectCast(Material, DiffuseMaterial).Brush
-                If TypeOf oBrush Is ImageBrush Then
-                    Call pChangeMaterial(DirectCast(oBrush, ImageBrush))
-                End If
-            ElseIf TypeOf Material Is SpecularMaterial Then
-                Dim oBrush As Brush = DirectCast(Material, SpecularMaterial).Brush
-                If TypeOf oBrush Is ImageBrush Then
-                    Call pChangeMaterial(DirectCast(oBrush, ImageBrush))
-                End If
-            ElseIf TypeOf Material Is MaterialGroup Then
-                For Each oMaterial In DirectCast(Material, MaterialGroup).Children
-                    Call pProcessMaterial(oMaterial)
-                Next
-            End If
+        Friend Sub ExportTextures(enabled As Boolean)
+            If displayTextures IsNot Nothing Then displayTextures.ExportResolution(enabled)
         End Sub
+
+        Friend ReadOnly Property TexturePixels As Long
+            Get
+                Return If(displayTextures Is Nothing, 0L, displayTextures.DisplayPixels)
+            End Get
+        End Property
 
         Private oOriginalMaterialCache As Dictionary(Of GeometryModel3D, Material()) = New Dictionary(Of GeometryModel3D, Material())
 
@@ -104,7 +83,7 @@ Namespace cSurvey.Design.Items
         ''' </summary>
         ''' <param name="Options">Paintoptions with colors and other settings</param>
         ''' <returns></returns>
-        Friend ReadOnly Property GetModel(Options As cOptions3D) As Model3DGroup
+        Friend ReadOnly Property GetModel(Options As cOptions3D, Optional textureLimit As Integer = 0) As Model3DGroup
             Get
                 If Options.ChunkCutMode <> iModelCutMode Then
                     Call pResetModelCache()
@@ -113,7 +92,7 @@ Namespace cSurvey.Design.Items
                 If oCachedModel Is Nothing Then
                     'CuttingPlaneGroup replaces geometry on its models. Keep the source out of the visual tree.
                     If oSourceModel Is Nothing Then
-                        oSourceModel = LoadModel()
+                        oSourceModel = ImportModel(textureLimit, displayTextures)
                         For Each part As GeometryModel3D In oSourceModel.Children
                             If part.Geometry IsNot Nothing AndAlso part.Geometry.CanFreeze Then part.Geometry.Freeze()
                         Next
@@ -130,6 +109,7 @@ Namespace cSurvey.Design.Items
                     Next
                 End If
 
+                SetTextureLimit(textureLimit)
                 If Options.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.CavesAndBranches Then
                     Dim oColor = MyBase.Survey.Properties.CaveInfos.GetColor(MyBase.Cave, MyBase.Branch, System.Drawing.Color.LightGray)
                     If Options.ChunkColorGray Then oColor = modPaint.GrayColor(oColor)
@@ -155,14 +135,16 @@ Namespace cSurvey.Design.Items
         ''' </summary>
         ''' <returns></returns>
         Public Function LoadModel() As Model3DGroup
+            Dim textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures = Nothing
+            Return ImportModel(0, textures)
+        End Function
+
+        Private Function ImportModel(limit As Integer, ByRef textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures) As Model3DGroup
             Dim sTempPath As String = oModelFiles.WriteAll(IO.Path.GetTempPath)
             Try
                 Dim importer As New ModelImporter()
                 Dim loaded = importer.Load(IO.Path.Combine(sTempPath, oModelFiles.MainFile))
-                For Each part As GeometryModel3D In loaded.Children
-                    pProcessMaterial(part.Material)
-                    pProcessMaterial(part.BackMaterial)
-                Next
+                textures = New HelixToolkit.Wpf.cSurveySpecialized.ObjTextures(loaded, AddressOf oModelFiles.TextureData, limit)
                 Return loaded
             Finally
                 My.Computer.FileSystem.DeleteDirectory(sTempPath, FileIO.DeleteDirectoryOption.DeleteAllContents)

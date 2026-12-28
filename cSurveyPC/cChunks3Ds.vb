@@ -298,6 +298,13 @@ Namespace cSurvey.Design3D
             Return oItems.Count > 0
         End Function
 
+        Friend Function TextureData(filename As String) As Byte()
+            For Each item As cModelFile3D In oItems
+                If String.Equals(item.Name, filename, StringComparison.OrdinalIgnoreCase) Then Return item.Data
+            Next
+            Return Nothing
+        End Function
+
         Public ReadOnly Property MainFile As String
             Get
                 Return sMainFile

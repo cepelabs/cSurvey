@@ -177,6 +177,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TerrainModel.cs" />
     <Compile Include="ObjNavigation.cs" />
+    <Compile Include="ObjTextures.cs" />
     <Compile Include="TerrainVisual3D.cs" />
     <Compile Include="Textures\cBitmapConverter.cs" />
     <Compile Include="Textures\MapTexture.cs" />

@@ -2233,7 +2233,7 @@ Friend Class frmMain2
         'Call tabObjectProp.SelectTab(tabObjectPropMain)
     End Sub
 
-    Private Sub pRebindDesignBar()
+    Private Sub pApplyDesignBarState()
         If oCurrentDesign Is Nothing Then
             Call cDesignMessageCorner.PopupHide()
             'Call cDesignMessageBar.PopupHide()
@@ -4022,6 +4022,73 @@ Friend Class frmMain2
     Private Sub dockDesigner_SizeChanged(sender As Object, e As EventArgs) Handles dockDesigner.SizeChanged
         Call picMap.Invalidate()
     End Sub
+
+    Private sLastDesignerBarKey As String
+    Private oLastDesignerBarDesign As Object
+    Private oLastDesignerBarSurvey As Object
+    Private oLastDesignerBarImage As Object
+
+    Private Sub pRebindDesignBar(Optional Force As Boolean = True)
+        Dim sKey As String = pGetDesignerBarKey()
+        Dim oImage As Object = btnPlotCalculate.ImageOptions.SvgImage
+
+        Dim bUpdate As Boolean =
+            Force OrElse
+            sKey <> sLastDesignerBarKey OrElse
+            Not Object.ReferenceEquals(oLastDesignerBarDesign, oCurrentDesign) OrElse
+            Not Object.ReferenceEquals(oLastDesignerBarSurvey, oSurvey) OrElse
+            Not Object.ReferenceEquals(oLastDesignerBarImage, oImage)
+
+        If bUpdate Then
+            Call pApplyDesignBarState()
+
+            'PopupShow puo modificare BackColor e Visible.
+            'Memorizziamo lo stato risultante.
+            sLastDesignerBarKey = pGetDesignerBarKey()
+            oLastDesignerBarDesign = oCurrentDesign
+            oLastDesignerBarSurvey = oSurvey
+            oLastDesignerBarImage = oImage
+        End If
+    End Sub
+
+    Private Function pGetDesignerBarKey() As String
+        Dim sState As String = "none"
+
+        If oCurrentDesign IsNot Nothing Then
+            Select Case oCurrentDesign.Type
+                Case cIDesign.cDesignTypeEnum.Plan,
+                     cIDesign.cDesignTypeEnum.Profile
+
+                    sState = "2d:" & CInt(oSurvey.Invalidated).ToString()
+
+                Case cIDesign.cDesignTypeEnum.ThreeDModel
+                    sState = "3d:ready"
+
+                    If bHolos AndAlso oHolos.IsInvalidated Then
+                        If oHolos.IsInError Then
+                            sState = "3d:error"
+                        Else
+                            sState = "3d:dirty"
+                        End If
+                    End If
+
+                Case Else
+                    sState = oCurrentDesign.Type.ToString()
+            End Select
+        End If
+
+        Dim sKey As String =
+            sState &
+            "|" & My.Application.CurrentLanguage &
+            "|" & cDesignMessageCorner.BackColor.ToArgb().ToString() &
+            "|" & cDesignMessageCorner.Visible.ToString() &
+            "|" & btnPlotCalculate.Caption &
+            "|" & CInt(btnDesignBar3DRefresh.Visibility).ToString() &
+            "|" & CInt(btnDesignBarPlotCalculate.Visibility).ToString()
+
+        Return sKey
+    End Function
+
     Private Sub pMapBindScrollbars()
         Dim oSize As Size = oCurrentDesign.GetVisibleBounds(oCurrentOptions).Size.ToSize
         If oSize.IsEmpty Then
@@ -4037,12 +4104,14 @@ Friend Class frmMain2
         If iHeight < Math.Abs(iCurrentY) Then
             iHeight = Math.Abs(iCurrentY)
         End If
-        oVSB.Minimum = -iHeight
-        oVSB.Maximum = iHeight
-        oHSB.Minimum = -iWidth
-        oHSB.Maximum = iWidth
-        oVSB.Value = -iCurrentY
-        oHSB.Value = -iCurrentX
+        If oVSB.Minimum <> -iHeight Then oVSB.Minimum = -iHeight
+        If oVSB.Maximum <> iHeight Then oVSB.Maximum = iHeight
+
+        If oHSB.Minimum <> -iWidth Then oHSB.Minimum = -iWidth
+        If oHSB.Maximum <> iWidth Then oHSB.Maximum = iWidth
+
+        If oVSB.Value <> -iCurrentY Then oVSB.Value = -iCurrentY
+        If oHSB.Value <> -iCurrentX Then oHSB.Value = -iCurrentX
     End Sub
 
     Private Sub picMap_Paint(ByVal sender As Object, ByVal e As System.Windows.Forms.PaintEventArgs) Handles picMap.Paint
@@ -9142,34 +9211,85 @@ Friend Class frmMain2
     End Sub
 
     Private Function pFloatingToolbarValidateLocation(Point As Point) As Boolean
-        Dim oSize As Size = oFloatBar.Size '.GetSize
+        Dim bPlaced As Boolean = False
+        Dim bWasVisible As Boolean = dockFloatBar.Visible
+        Dim oOldLocation As Point = dockFloatBar.Location
+
+        'Bounds della toolbar convertiti nelle coordinate client della mappa.
+        Dim oOldMapBounds As Rectangle = picMap.RectangleToClient(pnlDesigner.RectangleToScreen(dockFloatBar.Bounds))
+
+        Dim oSize As Size = oFloatBar.Size
         Dim iHPadding As Integer = -4 * Me.CurrentAutoScaleDimensions.Height / 96.0F
         Dim iVPadding As Integer = 20 * Me.CurrentAutoScaleDimensions.Height / 96.0F
-        Dim oBounds As Rectangle = New Rectangle(Point.X + iHPadding, Point.Y - oSize.Height - iVPadding, oSize.Width, oSize.Height)
-        Dim oMapBounds As Rectangle = picMap.Bounds
-        If oMapBounds.Contains(oBounds) Then
-            dockFloatBar.Location = pnlDesigner.PointToClient(picMap.PointToScreen(New Point(oBounds.X, oBounds.Y)))
-            dockFloatBar.BringToFront()
-            dockFloatBar.Visible = True
-            dockFloatBar.Refresh()
-            Return True
-        Else
-            If oBounds.X < 0 Then oBounds.X = 0
-            If oBounds.Right > oMapBounds.Right Then oBounds.X = oMapBounds.Right - oSize.Width
-            If oBounds.Y < 0 Then oBounds.Y = 0
-            If oBounds.Bottom > oMapBounds.Bottom Then oBounds.Y = oMapBounds.Bottom - oSize.Height
-            If oMapBounds.Contains(oBounds) Then
-                'StandaloneBarDockControl1.Location = New Point(0, 0)
-                dockFloatBar.Location = pnlDesigner.PointToClient(picMap.PointToScreen(New Point(oBounds.X, oBounds.Y)))
-                dockFloatBar.BringToFront()
-                dockFloatBar.Visible = True
-                dockFloatBar.Refresh()
-                Return True
-            Else
-                dockFloatBar.Visible = False
-                Return False
+
+        Dim oBounds As New Rectangle(Point.X + iHPadding, Point.Y - oSize.Height - iVPadding, oSize.Width, oSize.Height)
+
+        'oBounds è espresso nelle coordinate client di picMap.
+        Dim oMapBounds As Rectangle = picMap.ClientRectangle
+
+        If Not oMapBounds.Contains(oBounds) Then
+            If oBounds.Left < oMapBounds.Left Then
+                oBounds.X = oMapBounds.Left
+            End If
+
+            If oBounds.Right > oMapBounds.Right Then
+                oBounds.X = oMapBounds.Right - oSize.Width
+            End If
+
+            If oBounds.Top < oMapBounds.Top Then
+                oBounds.Y = oMapBounds.Top
+            End If
+
+            If oBounds.Bottom > oMapBounds.Bottom Then
+                oBounds.Y = oMapBounds.Bottom - oSize.Height
             End If
         End If
+
+        If oMapBounds.Contains(oBounds) Then
+            Dim oNewLocation As Point =
+            pnlDesigner.PointToClient(
+                picMap.PointToScreen(oBounds.Location))
+
+            If dockFloatBar.Location <> oNewLocation Then
+                dockFloatBar.Location = oNewLocation
+            End If
+
+            If Not dockFloatBar.Visible Then
+                dockFloatBar.Visible = True
+            End If
+
+            If pnlDesigner.Controls.GetChildIndex(dockFloatBar) <> 0 Then
+                dockFloatBar.BringToFront()
+            End If
+
+            'Il ridisegno avverrà nel normale ciclo di Paint.
+            Call dockFloatBar.Invalidate()
+            bPlaced = True
+        Else
+            If dockFloatBar.Visible Then
+                dockFloatBar.Visible = False
+            End If
+        End If
+
+        Dim bMoved As Boolean = dockFloatBar.Location <> oOldLocation
+
+        If bWasVisible AndAlso (bMoved OrElse Not bPlaced) Then
+            Dim oExposedBounds As Rectangle = Rectangle.Intersect(oOldMapBounds, picMap.ClientRectangle)
+
+            If Not oExposedBounds.IsEmpty Then
+                Call picMap.Invalidate(oExposedBounds)
+            End If
+        End If
+
+        If bPlaced AndAlso (bMoved OrElse Not bWasVisible) Then
+            Dim oNewMapBounds As Rectangle = picMap.RectangleToClient(pnlDesigner.RectangleToScreen(dockFloatBar.Bounds))
+            oNewMapBounds = Rectangle.Intersect(oNewMapBounds, picMap.ClientRectangle)
+            If Not oNewMapBounds.IsEmpty Then
+                Call picMap.Invalidate(oNewMapBounds)
+            End If
+        End If
+
+        Return bPlaced
     End Function
 
     Private Function pFloatingToolbarGetLocation() As Boolean
@@ -9386,7 +9506,7 @@ Friend Class frmMain2
             End If
 
             If oFrozenDesktop Is Nothing Then
-                Call pRebindDesignBar()
+                Call pRebindDesignBar(False)
             End If
 
             Call oMousePointer.Pop()
@@ -13838,6 +13958,7 @@ Friend Class frmMain2
 
         Call My.Application.RuntimeSettings.OnPropertyChangedAppend(AddressOf oEditDesignEnvironment_OnChanged)
         AddHandler DevExpress.LookAndFeel.UserLookAndFeel.Default.StyleChanged, Sub()
+                                                                                    sLastDesignerBarKey = Nothing
                                                                                     Dim oBackcolor As Color
                                                                                     Dim oForecolor As Color
                                                                                     Dim oSpecialPanelBackcolor As Color

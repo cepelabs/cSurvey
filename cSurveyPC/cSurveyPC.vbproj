@@ -1035,6 +1035,9 @@
     <Compile Include="cCaveVisibility.vb" />
     <Compile Include="cClipartOnPath.vb" />
     <Compile Include="cRegions.vb" />
+    <Compile Include="cPolygonRegion.vb" />
+    <Compile Include="cPreparedPolygonBoundary.vb" />
+    <Compile Include="cGdiPolygonAdapter.vb" />
     <Compile Include="cCommandLineParameters.vb" />
     <Compile Include="cConnections.vb" />
     <Compile Include="cDataProperties.vb" />

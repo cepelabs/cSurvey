@@ -1,8 +1,8 @@
-﻿Imports System.Drawing
+Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Runtime.CompilerServices
 Imports ClipperLib
-Imports ImageProcessor.Processors
+Imports System.Collections.Generic
 
 Namespace cSurvey.Drawings.Regions
 
@@ -46,17 +46,22 @@ Namespace cSurvey.Drawings.Regions
 
     End Class
 
+    'Compatibility adapter for existing designer callers. All area operations live in cPolygonRegion.
     Public Class cClipperRegion
-        Implements IDisposable
         Implements cIRegion
 
-        Private oClipper As Clipper
-        'Private oBaseMatrix As Matrix
-        Private sScale As Single
-        Private sAccurancy As Single
-        Private oBaseIntPaths As List(Of List(Of IntPoint))
+        Private oGeometry As cPolygonRegion
+        Private ReadOnly oCandidatePaths As New List(Of List(Of IntPoint))
+        Private ReadOnly sScale As Single
+        Private ReadOnly sAccurancy As Single
+        Private disposedValue As Boolean
 
-        Private oBaseBoundingBox As RectangleF
+        Public Sub New(Path As GraphicsPath, Optional Scale As Single = 1000.0F, Optional Accurancy As Single = 0.1F)
+            cGdiPolygonAdapter.Validate(Scale, Accurancy)
+            sScale = Scale
+            sAccurancy = Accurancy
+            oGeometry = New cPolygonRegion(cGdiPolygonAdapter.ToPolygons(Path, Scale, Accurancy), cGdiPolygonAdapter.FillRule(Path))
+        End Sub
 
         Public ReadOnly Property Scale As Single
             Get
@@ -70,192 +75,80 @@ Namespace cSurvey.Drawings.Regions
             End Get
         End Property
 
-        Public Function GetPath() As GraphicsPath
-            Return cClipperHelper.IntPathsToGraphicsPath(oBaseIntPaths, sScale)
-        End Function
-
+        'Return a copy: callers cannot mutate the region without updating its bounds.
         Public ReadOnly Property IntPaths As List(Of List(Of IntPoint))
             Get
-                Return oBaseIntPaths
+                CheckDisposed()
+                Return oGeometry.GetPaths()
             End Get
         End Property
 
-        Public Sub New(Path As GraphicsPath, Optional Scale As Single = 1000.0F, Optional Accurancy As Single = 0.1F)
-            oClipper = New Clipper
-            'oBaseMatrix = New Matrix
-            sScale = Scale
-            sAccurancy = Accurancy
-            'Call oBaseMatrix.Scale(sScale, sScale)
-            Using oBasePath As GraphicsPath = Path.Clone
-                'Call oBasePath.Flatten(oBaseMatrix, sAccurancy)
-                oBaseBoundingBox = oBasePath.GetBounds()
-                oBaseIntPaths = cClipperHelper.GraphicsPathToIntPaths(oBasePath, sScale, sAccurancy)
-            End Using
-        End Sub
-
-        Public Function Union(Graphics As Graphics, Path As GraphicsPath) As Boolean
-            Using oPath As GraphicsPath = Path.Clone
-                'Call oPath.Flatten(oBaseMatrix, sAccurancy)
-                Dim oIntPaths As List(Of List(Of IntPoint)) = cClipperHelper.GraphicsPathToIntPaths(oPath, sScale, sAccurancy)
-                Call oClipper.Clear()
-                Call oClipper.AddPolygons(oBaseIntPaths, PolyType.ptClip)
-                Call oClipper.AddPolygons(oIntPaths, PolyType.ptSubject)
-                Dim oResultPaths As List(Of List(Of IntPoint)) = New List(Of List(Of IntPoint))
-                Dim bSuccess As Boolean = oClipper.Execute(ClipType.ctUnion, oResultPaths, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
-                If bSuccess Then
-                    oBaseIntPaths = oResultPaths
-                End If
-                Return bSuccess
-            End Using
+        Public Function GetPath() As GraphicsPath
+            CheckDisposed()
+            Return cGdiPolygonAdapter.ToPath(oGeometry.GetPaths(), sScale)
         End Function
 
         Public Function Contains(Graphics As Graphics, Path As GraphicsPath) As Boolean Implements cIRegion.Contains
-            Dim oPathBoundingBox As RectangleF = Path.GetBounds()
-            If oPathBoundingBox.IntersectsWith(oBaseBoundingBox) Then
-                Dim oIntPaths As List(Of List(Of IntPoint)) = cClipperHelper.GraphicsPathToIntPaths(Path, sScale, sAccurancy)
-                Return IsCompletelyInside(oIntPaths, oBaseIntPaths)
-                'Call oClipper.Clear()
-                'Call oClipper.AddPolygons(oBaseIntPaths, PolyType.ptClip)
-                'Call oClipper.AddPolygons(oIntPaths, PolyType.ptSubject)
-                'Dim oResultPaths As List(Of List(Of IntPoint)) = New List(Of List(Of IntPoint))
-                'Dim bSuccess As Boolean = oClipper.Execute(ClipType.ctDifference, oResultPaths)
-                'Return bSuccess AndAlso oResultPaths.Count = 0
-            Else
-                Return False
-            End If
+            CheckDisposed()
+            Return oGeometry.Contains(cGdiPolygonAdapter.ToPolygons(Path, sScale, sAccurancy, oCandidatePaths), cGdiPolygonAdapter.FillRule(Path))
         End Function
 
-        Public Shared Function PointInPolygon(pt As IntPoint, poly As List(Of IntPoint)) As Integer
-            ' Restituisce:
-            '  0 → sul bordo
-            '  1 → dentro
-            ' -1 → fuori
-
-            Dim result As Integer = 0
-            Dim cnt As Integer = poly.Count
-            Dim j As Integer = cnt - 1
-
-            For i As Integer = 0 To cnt - 1
-                Dim pi = poly(i)
-                Dim pj = poly(j)
-
-                ' Punto esattamente su un vertice
-                If (pi.X = pt.X AndAlso pi.Y = pt.Y) Then
-                    Return 0
-                End If
-
-                ' Test segmenti che intersecano la linea orizzontale
-                Dim cond1 = (pi.Y > pt.Y) <> (pj.Y > pt.Y)
-                If cond1 Then
-                    Dim xIntersect As Long = pj.X + (pt.Y - pj.Y) * (pi.X - pj.X) / (pi.Y - pj.Y)
-
-                    If xIntersect = pt.X Then
-                        Return 0 ' punto sul bordo
-                    End If
-
-                    If xIntersect > pt.X Then
-                        result = 1 - result
-                    End If
-                End If
-
-                j = i
-            Next
-
-            If result <> 0 Then Return 1 Else Return -1
-        End Function
-
-
-        ' --- Funzione principale: verifica contenimento totale ---
-        Public Shared Function IsCompletelyInside(
-        subject As List(Of List(Of IntPoint)),
-        container As List(Of List(Of IntPoint))
-    ) As Boolean
-
-            ' Usa il primo poligono come contenitore (tipico per GraphicPath)
-            Dim cont As List(Of IntPoint) = container(0)
-
-            ' Pre-compute bounding box del contenitore
-            Dim minX = Long.MaxValue, minY = Long.MaxValue
-            Dim maxX = Long.MinValue, maxY = Long.MinValue
-
-            For Each p In cont
-                If p.X < minX Then minX = p.X
-                If p.X > maxX Then maxX = p.X
-                If p.Y < minY Then minY = p.Y
-                If p.Y > maxY Then maxY = p.Y
-            Next
-
-            ' --- TEST RAPIDO: se un singolo punto è fuori dalla BB → non contenuto ---
-            For Each subPoly In subject
-                For Each p In subPoly
-                    If p.X < minX OrElse p.X > maxX OrElse p.Y < minY OrElse p.Y > maxY Then
-                        Return False
-                    End If
-                Next
-            Next
-
-            ' --- TEST PUNTO-IN-POLIGONO completo ---
-            For Each subPoly In subject
-                For Each p In subPoly
-                    Dim r = PointInPolygon(p, cont)
-                    If r < 0 Then
-                        Return False ' almeno un punto fuori
-                    End If
-                Next
-            Next
-
+        Public Function Union(Graphics As Graphics, Path As GraphicsPath) As Boolean
+            CheckDisposed()
+            oGeometry.UnionWith(cGdiPolygonAdapter.ToPolygons(Path, sScale, sAccurancy), cGdiPolygonAdapter.FillRule(Path))
             Return True
         End Function
 
-        'Public Function Contains2(Graphics As Graphics, Path As GraphicsPath, ByRef ResultPath As GraphicsPath) As Boolean
-        '    Dim oPathBoundingBox As RectangleF = Path.GetBounds()
-        '    If oPathBoundingBox.IntersectsWith(oBaseBoundingBox) Then
-        '        Dim oIntPaths As List(Of List(Of IntPoint)) = cClipperHelper.GraphicsPathToIntPaths(Path, sScale, sAccurancy)
-        '        ResultPath = cClipperHelper.IntPathsToGraphicsPath(oIntPaths, sScale)
-        '        Call oClipper.Clear()
-        '        Return IsCompletelyInside(oIntPaths, oBaseIntPaths)
-        '        Call oClipper.AddPolygons(oBaseIntPaths, PolyType.ptClip)
-        '        Call oClipper.AddPolygons(oIntPaths, PolyType.ptSubject)
-        '        Dim oResultPaths As List(Of List(Of IntPoint)) = New List(Of List(Of IntPoint))
-        '        Dim bSuccess As Boolean = oClipper.Execute(ClipType.ctDifference, oResultPaths)
-        '        Return bSuccess AndAlso oResultPaths.Count = 0
-        '    Else
-        '        Return False
-        '    End If
-        'End Function
-
+        'Preserve the legacy meaning: this is an overlap query, NOT a mutating intersection.
         Public Function Intersect(Graphics As Graphics, Path As GraphicsPath) As Boolean
-            Dim oIntPaths As List(Of List(Of IntPoint)) = cClipperHelper.GraphicsPathToIntPaths(Path, sScale, sAccurancy)
-            Call oClipper.Clear()
-            Call oClipper.AddPolygons(oBaseIntPaths, PolyType.ptClip)
-            Call oClipper.AddPolygons(oIntPaths, PolyType.ptSubject)
-            Dim oResultPaths As List(Of List(Of IntPoint)) = New List(Of List(Of IntPoint))
-            Dim bSuccess As Boolean = oClipper.Execute(ClipType.ctIntersection, oResultPaths, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
-            Return bSuccess AndAlso oResultPaths.Count > 0
-            'End Using
+            CheckDisposed()
+            Return oGeometry.Intersects(cGdiPolygonAdapter.ToPolygons(Path, sScale, sAccurancy), cGdiPolygonAdapter.FillRule(Path))
         End Function
 
-#Region "IDisposable Support"
-        Private disposedValue As Boolean ' Per rilevare chiamate ridondanti
+        Public Shared Function IsCompletelyInside(subject As List(Of List(Of IntPoint)), container As List(Of List(Of IntPoint))) As Boolean
+            Return New cPolygonRegion(container).Contains(subject)
+        End Function
 
-        ' IDisposable
-        Protected Overridable Sub Dispose(disposing As Boolean)
-            If Not Me.disposedValue Then
-                'If disposing Then
-                '    Call oBaseMatrix.Dispose()
-                'End If
-                'oBaseMatrix = Nothing
-                oBaseIntPaths = Nothing
-            End If
-            Me.disposedValue = True
+        'Keep the public legacy convention: 0=boundary, 1=inside, -1=outside.
+        Public Shared Function PointInPolygon(pt As IntPoint, poly As List(Of IntPoint)) As Integer
+            If poly Is Nothing Then Throw New ArgumentNullException(NameOf(poly))
+            Dim inside As Boolean = False
+            If poly.Count < 3 Then Return -1
+            Dim previous = poly(poly.Count - 1)
+            For Each current As IntPoint In poly
+                Dim dx As New System.Numerics.BigInteger(current.X)
+                dx -= previous.X
+                Dim dy As New System.Numerics.BigInteger(current.Y)
+                dy -= previous.Y
+                Dim px As New System.Numerics.BigInteger(pt.X)
+                px -= previous.X
+                Dim py As New System.Numerics.BigInteger(pt.Y)
+                py -= previous.Y
+                Dim cross = dx * py - dy * px
+                If cross.IsZero AndAlso pt.X >= Math.Min(previous.X, current.X) AndAlso pt.X <= Math.Max(previous.X, current.X) AndAlso pt.Y >= Math.Min(previous.Y, current.Y) AndAlso pt.Y <= Math.Max(previous.Y, current.Y) Then Return 0
+                If (previous.Y > pt.Y) <> (current.Y > pt.Y) Then
+                    If (dy.Sign > 0 AndAlso cross.Sign > 0) OrElse (dy.Sign < 0 AndAlso cross.Sign < 0) Then inside = Not inside
+                End If
+                previous = current
+            Next
+            Return If(inside, 1, -1)
+        End Function
+
+        Private Sub CheckDisposed()
+            If disposedValue Then Throw New ObjectDisposedException(NameOf(cClipperRegion))
         End Sub
 
-        ' Questo codice è aggiunto da Visual Basic per implementare in modo corretto il modello Disposable.
+        Protected Overridable Sub Dispose(disposing As Boolean)
+            If Not disposedValue Then
+                oGeometry = Nothing
+                disposedValue = True
+            End If
+        End Sub
+
         Public Sub Dispose() Implements IDisposable.Dispose
-            ' Non modificare questo codice. Inserire il codice di pulizia in Dispose(disposing As Boolean).
             Dispose(True)
             GC.SuppressFinalize(Me)
         End Sub
-#End Region
     End Class
+
 End Namespace

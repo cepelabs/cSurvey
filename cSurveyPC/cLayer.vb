@@ -464,37 +464,42 @@ Namespace cSurvey.Design
 
                         oVisibleBounds = oBaseVisibleBounds
 
-                        Dim oState As GraphicsState = Graphics.Save()
+                        Dim oTranslation As PointF = PointF.Empty
+
                         If bTraslation Then
-                            Dim oTranslation As PointF = oDesign.GetItemTranslation(oItem)
+                            oTranslation = oDesign.GetItemTranslation(oItem)
+
                             If Not oTranslation.IsEmpty Then
-                                Call Graphics.TranslateTransform(oTranslation.X, oTranslation.Y, Drawing2D.MatrixOrder.Prepend)
                                 Call oVisibleBounds.Offset(-oTranslation.X, -oTranslation.Y)
                             End If
                         End If
 
                         Dim bDraw As Boolean = False
+
                         If PaintOptions.IsPreview Then
                             bDraw = True
+                        ElseIf bCurrentItem Then
+                            bDraw = True
+                        ElseIf oItem.IsInvalidated(PaintOptions) Then
+                            bDraw = True
                         Else
-                            If bCurrentItem Then
-                                bDraw = True
-                            Else
-                                If oItem.IsInvalidated(PaintOptions) Then
-                                    bDraw = True
-                                Else
-                                    If oVisibleBounds.IntersectsWith(oItem.GetBounds) Then
-                                        bDraw = True
-                                    End If
-                                End If
-                            End If
+                            bDraw = oVisibleBounds.IntersectsWith(oItem.GetBounds)
                         End If
 
                         If bDraw Then
-                            Call Graphics.SetClip(Clipping.GetClip(Graphics, Me, oItem), CombineMode.Replace)
-                            Call oItem.Paint(Graphics, PaintOptions, Options, iSelectionMode)
+                            Dim oState As GraphicsState = Graphics.Save()
+
+                            Try
+                                If Not oTranslation.IsEmpty Then
+                                    Call Graphics.TranslateTransform(oTranslation.X, oTranslation.Y, Drawing2D.MatrixOrder.Prepend)
+                                End If
+
+                                Call Graphics.SetClip(Clipping.GetClip(Graphics, Me, oItem), CombineMode.Replace)
+                                Call oItem.Paint(Graphics, PaintOptions, Options, iSelectionMode)
+                            Finally
+                                Call Graphics.Restore(oState)
+                            End Try
                         End If
-                        Call Graphics.Restore(oState)
                     End If
                     'End If
                 Next

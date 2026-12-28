@@ -80,7 +80,6 @@ Friend Class cHolosViewer
     Private oHotSpots As Dictionary(Of ModelVisual3D, cHotSpot)
     Private oCavesHotSpots As Dictionary(Of ModelVisual3D, cHotSpot)
     Private oSurfacesHotSpots As Dictionary(Of ModelVisual3D, cHotSpot)
-    Private oChunksHotSpots As Dictionary(Of ModelVisual3D, cHotSpot)
 
     'Private cmCave As DNetCMCave
     Dim oCmCaves As Dictionary(Of cSurvey.cSurvey, DNetCMCave)
@@ -538,6 +537,7 @@ Friend Class cHolosViewer
     End Sub
 
     Public Sub ZoomExtents()
+        EndMotion()
         Call mainViewport.ZoomExtents()
     End Sub
 
@@ -573,6 +573,10 @@ Friend Class cHolosViewer
     Private iInvalidated As InvalidateType = InvalidateType.All
 
     Public Sub Invalidate(Optional Invalidate As InvalidateType = InvalidateType.All)
+        If oSceneLoad IsNot Nothing AndAlso Invalidate <> InvalidateType.CameraMove AndAlso Invalidate <> InvalidateType.None Then
+            pCancelLoad()
+            iInvalidated = InvalidateType.None
+        End If
         If iInvalidated <> (iInvalidated Or Invalidate) Then
             iInvalidated = iInvalidated Or Invalidate
 
@@ -622,7 +626,7 @@ Friend Class cHolosViewer
 
     Public ReadOnly Property IsInvalidated() As Boolean
         Get
-            Return iInvalidated <> InvalidateType.None AndAlso Not (iInvalidated = InvalidateType.CameraMove)
+            Return oSceneLoad Is Nothing AndAlso iInvalidated <> InvalidateType.None AndAlso iInvalidated <> InvalidateType.CameraMove
         End Get
     End Property
 
@@ -670,12 +674,145 @@ Friend Class cHolosViewer
         End If
     End Sub
 
-    Public Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
+    Private oSceneLoad As System.Threading.CancellationTokenSource
+    Private bSceneReady As Boolean
+    Private firstSceneMs As Double
+
+    Friend ReadOnly Property CanExport As Boolean
+        Get
+            Return bSceneReady AndAlso oSceneLoad Is Nothing
+        End Get
+    End Property
+
+    Private WithEvents textureDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(850)}
+    Private oTextureUpdate As System.Threading.CancellationTokenSource
+
+    Private Function pScreenSize(entry As ObjNavigation) As Double
+        Return entry.ScreenPixels(TryCast(mainViewport.Camera, ProjectionCamera), mainViewport.ActualWidth, mainViewport.ActualHeight)
+    End Function
+
+    Private Function pTextureTarget(chunk As cItemChunk3D) As Integer
+        Dim entry As ObjNavigation = Nothing
+        If Not bAutomaticQuality OrElse Not objLods.TryGetValue(chunk, entry) Then Return textureLimit
+        Dim pixels = pScreenSize(entry)
+        If pixels = 0 Then Return 256
+        If pixels < 220 Then Return Math.Min(textureLimit, 512)
+        If pixels < 500 Then Return Math.Min(textureLimit, 1024)
+        Return textureLimit
+    End Function
+
+    Private Sub pCancelTextureUpdate()
+        textureDelay.Stop()
+        If oTextureUpdate IsNot Nothing Then oTextureUpdate.Cancel()
+    End Sub
+
+    Private Async Sub textureDelay_Tick(sender As Object, args As EventArgs) Handles textureDelay.Tick
+        textureDelay.Stop()
+        If Not CanExport OrElse exporting OrElse Not IsVisible OrElse Not bAutomaticQuality Then Return
+        pCancelTextureUpdate()
+        Dim source As New System.Threading.CancellationTokenSource()
+        Dim token = source.Token
+        oTextureUpdate = source
+        Try
+            'Release detail outside the view before increasing it for nearby blocks.
+            Dim changes = objLods.Keys.Select(Function(item) New With {.Chunk = item, .Target = pTextureTarget(item)}).
+                Where(Function(change) change.Target <> change.Chunk.DisplayLimit).
+                OrderBy(Function(change) change.Target - change.Chunk.DisplayLimit).ToList()
+            For Each change In changes
+                token.ThrowIfCancellationRequested()
+                Await change.Chunk.PrepareDisplayAsync(change.Target, token)
+            Next
+        Catch ex As OperationCanceledException When token.IsCancellationRequested
+        Catch ex As Exception
+            If Not token.IsCancellationRequested Then oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
+        Finally
+            If oTextureUpdate Is source Then oTextureUpdate = Nothing
+            source.Dispose()
+        End Try
+    End Sub
+
+    Private Sub pCancelLoad()
+        pCancelTextureUpdate()
+        Dim source = oSceneLoad
+        oSceneLoad = Nothing
+        If source IsNot Nothing Then source.Cancel()
+        pnlLoading.Visibility = Visibility.Collapsed
+    End Sub
+
+    Private Sub pLoadProgress(stage As String, completed As Integer, total As Integer)
+        lblLoading.Text = stage & "   " & (completed + 1).ToString() & " / " & total.ToString()
+        barLoading.Value = 100.0 * completed / Math.Max(1, total)
+        pnlLoading.Visibility = Visibility.Visible
+    End Sub
+
+    Private Sub pAddChunk(chunk As cItemChunk3D, options As cOptions3D)
+        Dim visual = pChunk(chunk, options)
+        If options.ChunkCutMode = cIModelOptions3D.CutModeEnum.RemoveCeiling Then
+            Dim cut As New CuttingPlaneGroup()
+            cut.CuttingPlanes.Add(pChunkCuttingPlane(chunk, options))
+            cut.Children.Add(visual)
+            visual = cut
+        ElseIf bChunkLod Then
+            objLods.Add(chunk, New ObjNavigation(visual))
+        End If
+        oChunks.Add(chunk, visual)
+        oHotSpots.Add(visual, New cHotSpot(visual, chunk))
+        oAll.Children.Add(visual)
+        geometryDirty = True
+    End Sub
+
+    Private Async Function pLoadChunks(chunks As List(Of cItemChunk3D), options As cOptions3D, token As System.Threading.CancellationToken) As System.Threading.Tasks.Task(Of Boolean)
+        Dim failed As Boolean = False
+        Dim upgrades As New List(Of cItemChunk3D)
+        Dim count As Integer = 0
+        Dim previewLimit As Integer = If(textureLimit = 0, 256, Math.Min(256, textureLimit))
+        'Reuse loaded geometry first. Import only one new block at a time.
+        For Each chunk In chunks.OrderByDescending(Function(item) item.HasDisplayModel).ThenBy(Function(item) item.ModelFiles.ModelSize)
+            token.ThrowIfCancellationRequested()
+            pLoadProgress("OBJ", count, chunks.Count)
+            Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
+            token.ThrowIfCancellationRequested()
+            Try
+                If Not chunk.HasDisplayModel Then Await chunk.PrepareDisplayAsync(previewLimit, token)
+                token.ThrowIfCancellationRequested()
+                pAddChunk(chunk, options)
+                If chunk.DisplayLimit <> pTextureTarget(chunk) Then upgrades.Add(chunk)
+                If oChunks.Count = 1 AndAlso iRedrawCount = 1 AndAlso oAll.Children.Count = 1 Then ZoomExtents()
+            Catch ex As OperationCanceledException
+                Throw
+            Catch ex As Exception
+                token.ThrowIfCancellationRequested()
+                failed = True
+                oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
+            End Try
+            count += 1
+        Next
+
+        count = 0
+        For Each chunk In upgrades.OrderByDescending(Function(item) pTextureTarget(item))
+            token.ThrowIfCancellationRequested()
+            pLoadProgress("Texture", count, upgrades.Count)
+            Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
+            Try
+                Await chunk.PrepareDisplayAsync(pTextureTarget(chunk), token)
+            Catch ex As OperationCanceledException
+                Throw
+            Catch ex As Exception
+                token.ThrowIfCancellationRequested()
+                failed = True
+                oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
+            End Try
+            count += 1
+        Next
+        Return Not failed
+    End Function
+
+    Public Async Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
         Dim buildClock = System.Diagnostics.Stopwatch.StartNew()
         lastMapOnly = False
         If Survey Is oSurvey Then
             iRedrawCount += 1
-            If Not bModelOutline AndAlso (iInvalidated And Not InvalidateType.CameraMove) = InvalidateType.SurfaceTexture AndAlso
+            If CanExport AndAlso Not bModelOutline AndAlso (iInvalidated And Not InvalidateType.CameraMove) = InvalidateType.SurfaceTexture AndAlso
                 oSurfaceModel IsNot Nothing AndAlso PaintOptions.SurfaceOptions.DrawSurface AndAlso
                 Not Survey.Invalidated Then
                 Try
@@ -703,9 +840,6 @@ Friend Class cHolosViewer
         oSelectors = Nothing
         Call oModels.Clear()
 
-        Call oChunks.Clear()
-        Call oChunksHotSpots.Clear()
-
         bModelOutline = False
         bModelOutlineDisabled = False
         Call oModelOutline.Clear()
@@ -714,7 +848,17 @@ Friend Class cHolosViewer
         Call oSurfaces.Clear()
         Call oSurfacesHotSpots.Clear()
 
+        Dim source As New System.Threading.CancellationTokenSource()
+        Dim token = source.Token
+        oSceneLoad = source
+        firstSceneMs = 0
+        buildMs = 0
+        pnlInvalidated.Visibility = Visibility.Hidden
+        Dim chunks As New List(Of cItemChunk3D)
+        Dim success As Boolean = True
         Try
+            RaiseEvent OnInvalidate(Me, EventArgs.Empty)
+            token.ThrowIfCancellationRequested()
             If oSurvey.Properties.Origin <> "" Then
                 Dim oList As List(Of ModelVisual3D) = New List(Of ModelVisual3D)
                 If PaintOptions.DrawPlot OrElse PaintOptions.DrawModel OrElse PaintOptions.DrawChunks Then
@@ -728,19 +872,13 @@ Friend Class cHolosViewer
                             Next
                         End If
                     End If
-                    If PaintOptions.DrawChunks Then Call pSetChunkQuality(PaintOptions, Selection)
+                    If PaintOptions.DrawChunks Then Call pSetChunkQuality(PaintOptions, Selection, chunks)
                     Call pCaves(PaintOptions, Selection)
+                    token.ThrowIfCancellationRequested()
                     Call oList.AddRange(oCaves)
                 End If
 
-                If PaintOptions.SurfaceOptions.DrawSurface Then
-                    Call pSurface(PaintOptions)
-                    Call oList.AddRange(oSurfaces)
-                End If
-
                 Call oList.AddRange(oModels)
-                Call oList.AddRange(oChunks.Values)
-
                 Call oList.AddRange(oPlots)
                 Call oList.AddRange(oModelOutline)
 
@@ -763,24 +901,52 @@ Friend Class cHolosViewer
                 For Each ohotspot As cHotSpot In oCavesHotSpots.Values
                     Call oHotSpots.Add(ohotspot.Model, ohotspot)
                 Next
-                For Each ohotspot As cHotSpot In oSurfacesHotSpots.Values
-                    Call oHotSpots.Add(ohotspot.Model, ohotspot)
-                Next
-                For Each ohotspot As cHotSpot In oChunksHotSpots.Values
-                    Call oHotSpots.Add(ohotspot.Model, ohotspot)
-                Next
+                token.ThrowIfCancellationRequested()
+                Call pSetCamera()
+                If iRedrawCount = 1 AndAlso oList.Count > 0 AndAlso mainViewport.ActualWidth > 0 Then ResetScene()
+                firstSceneMs = buildClock.Elapsed.TotalMilliseconds
+                If chunks.Count > 0 Then pLoadProgress("OBJ", 0, chunks.Count)
+                'Let WPF present the centerline and cave before adding the other layers.
+                Await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background)
+                token.ThrowIfCancellationRequested()
+                If PaintOptions.SurfaceOptions.DrawSurface Then
+                    Call pSurface(PaintOptions)
+                    token.ThrowIfCancellationRequested()
+                    For Each oSurfaceVisual As ModelVisual3D In oSurfaces
+                        oAll.Children.Add(oSurfaceVisual)
+                    Next
+                    For Each hotspot In oSurfacesHotSpots.Values
+                        oHotSpots.Add(hotspot.Model, hotspot)
+                    Next
+                    If iRedrawCount = 1 AndAlso oList.Count = 0 AndAlso oSurfaces.Count > 0 Then ResetScene()
+                    geometryDirty = True
+                End If
+                If chunks.Count > 0 Then success = Await pLoadChunks(chunks, PaintOptions, token)
             End If
-
-            Call pSetCamera()
-
-            If iRedrawCount = 1 Then Dim oTimer As System.Threading.Timer = New System.Threading.Timer(AddressOf pResetSceneCallback, Nothing, 2000, System.Threading.Timeout.Infinite)
-
-            CompleteRedraw(buildClock)
+            token.ThrowIfCancellationRequested()
+        Catch ex As OperationCanceledException When token.IsCancellationRequested
+            Return
         Catch ex As Exception
+            If token.IsCancellationRequested Then Return
+            success = False
             Call oSurvey.RaiseOnErrorLogEvent(modMain.GetLocalizedString("holos.textpart2"), ex)
+        Finally
+            If oSceneLoad Is source Then
+                oSceneLoad = Nothing
+                pnlLoading.Visibility = Visibility.Collapsed
+            End If
+            source.Dispose()
+        End Try
+        If token.IsCancellationRequested Then Return
+        bSceneReady = success
+        If success Then
+            CompleteRedraw(buildClock)
+            If bAutomaticQuality AndAlso objLods.Count > 0 Then textureDelay.Start()
+        Else
             Call Invalidate(InvalidateType.Error)
             RaiseEvent OnRedrawComplete(Me, EventArgs.Empty)
-        End Try
+            RaiseEvent OnInvalidate(Me, EventArgs.Empty)
+        End If
     End Sub
 
     Private Sub CompleteRedraw(buildClock As System.Diagnostics.Stopwatch)
@@ -936,7 +1102,7 @@ Friend Class cHolosViewer
     End Function
 
     Private Function pChunk(Chunk As cItemChunk3D, PaintOptions As cOptions3D) As ModelVisual3D
-        Dim oChunkModel As Model3DGroup = Chunk.GetModel(PaintOptions, textureLimit)
+        Dim oChunkModel As Model3DGroup = Chunk.GetModel(PaintOptions, Chunk.DisplayLimit)
 
         Dim oChunkGroup As ModelVisual3D = New ModelVisual3D
 
@@ -1212,28 +1378,29 @@ Friend Class cHolosViewer
         Return 512
     End Function
 
-    Private Sub pSetChunkQuality(PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
+    Private Sub pSetChunkQuality(PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection, chunks As List(Of cItemChunk3D))
         bChunkLod = PaintOptions.ChunkLod
         bChunkPlain = PaintOptions.ChunkPlain AndAlso PaintOptions.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.OriginalMaterial
         textureLimit = PaintOptions.ChunkTextureLimit
         bAutomaticQuality = textureLimit < 0
-        If Not bAutomaticQuality Then Return
-
         Dim iCount As Integer
         Dim iCached As Long
         For Each oChunk As cItemChunk3D In oSurvey.ThreeD.Layers.ChunkLayer.Items
             If Not oChunk.HiddenInDesign AndAlso GetIfItemMustBeDrawedByCaveAndBranch(PaintOptions, oChunk, Selection.CurrentCave, Selection.CurrentBranch) AndAlso oChunk.Stations.IsValid Then
+                chunks.Add(oChunk)
                 iCount += oChunk.ModelFiles.TextureCount
                 iCached += oChunk.TexturePixels * 4L
             End If
         Next
+        If Not bAutomaticQuality Then Return
         'Include the display bitmaps that will be replaced on this redraw.
         Dim iAvailable As Long = CLng(Math.Min(My.Computer.Info.AvailablePhysicalMemory, My.Computer.Info.AvailableVirtualMemory))
         textureLimit = AutomaticTextureLimit(iCount, iAvailable + iCached, Media.RenderCapability.Tier >> 16, Environment.Is64BitProcess)
     End Sub
 
     Public Sub Export(Optional Filename As String = "")
-        If exporting Then Return
+        If exporting OrElse Not CanExport Then Return
+        pCancelTextureUpdate()
         exporting = True
         Dim restoreTextures As Boolean = False
         Try
@@ -2231,58 +2398,6 @@ Friend Class cHolosViewer
                 Call oCmCaves.Add(oCurrentSurvey, cmCave)
             End If
 
-            If PaintOptions.DrawChunks Then
-                If PaintOptions.ChunkCutMode = cIModelOptions3D.CutModeEnum.RemoveCeiling Then
-                    oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Begin, GetLocalizedString("holos.progressbegin6"), 0, cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.Image3D Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowPercentage Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowProgressWindow)
-                    Dim iIndex As Integer
-                    Dim iCount As Integer = oSurvey.ThreeD.Layers.ChunkLayer.Items.Count
-                    For Each oChunk As cItemChunk3D In oSurvey.ThreeD.Layers.ChunkLayer.Items
-                        iIndex += 1
-                        If Not oChunk.HiddenInDesign AndAlso GetIfItemMustBeDrawedByCaveAndBranch(PaintOptions, oChunk, Selection.CurrentCave, Selection.CurrentBranch) Then
-                            If oChunk.Stations.IsValid Then
-                                oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Progress, GetLocalizedString("holos.progress6"), iIndex / iCount, cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.Image3D)
-
-                                Dim oCutGroup As CuttingPlaneGroup = New CuttingPlaneGroup
-
-                                Dim oCutPlane As Plane3D = pChunkCuttingPlane(oChunk, PaintOptions)
-                                oCutGroup.CuttingPlanes.Add(oCutPlane)
-
-                                Dim oChunkModel As ModelVisual3D = pChunk(oChunk, PaintOptions)
-                                oCutGroup.Children.Add(oChunkModel)
-
-                                'Dim oCutArrow = pChunkCuttinPlaneArrow(oChunk, PaintOptions)
-                                'oCutGroup.Children.Add(oCutArrow)
-
-                                'oCutGroup.UpdateModel()
-
-                                Dim oChunkHotSpot As cHotSpot = New cHotSpot(oCutGroup, oChunk)
-                                oChunksHotSpots.Add(oCutGroup, oChunkHotSpot)
-                                oChunks.Add(oChunk, oCutGroup)
-                            End If
-                        End If
-                    Next
-                    oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.End, "", 0)
-                Else
-                    oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Begin, GetLocalizedString("holos.progressbegin6"), 0, cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.Image3D Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowPercentage Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowProgressWindow)
-                    Dim iIndex As Integer
-                    Dim iCount As Integer = oSurvey.ThreeD.Layers.ChunkLayer.Items.Count
-                    For Each oChunk As cItemChunk3D In oSurvey.ThreeD.Layers.ChunkLayer.Items
-                        iIndex += 1
-                        If Not oChunk.HiddenInDesign AndAlso GetIfItemMustBeDrawedByCaveAndBranch(PaintOptions, oChunk, Selection.CurrentCave, Selection.CurrentBranch) Then
-                            If oChunk.Stations.IsValid Then
-                                oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Progress, GetLocalizedString("holos.progress6"), iIndex / iCount, cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.Image3D)
-
-                                Dim oChunkModel As ModelVisual3D = pChunk(oChunk, PaintOptions)
-                                Dim oChunkHotSpot As cHotSpot = New cHotSpot(oChunkModel, oChunk)
-                                oChunksHotSpots.Add(oChunkModel, oChunkHotSpot)
-                                oChunks.Add(oChunk, oChunkModel)
-                                If bChunkLod Then objLods.Add(oChunk, New ObjNavigation(oChunkModel))
-                            End If
-                        End If
-                    Next
-                    oSurvey.RaiseOnProgressEvent("load3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.End, "", 0)
-                End If
-            End If
         Next
 
         If PaintOptions.DrawModel Then
@@ -2406,8 +2521,11 @@ Friend Class cHolosViewer
     'End Sub
 
     Private Sub pClearViewport()
+        pCancelLoad()
+        bSceneReady = False
         StopNavigation()
         objLods.Clear()
+        oChunks.Clear()
         If oOutlineUpdateTimer IsNot Nothing Then
             oOutlineUpdateTimer.Stop()
             oOutlineUpdateTimer.Dispose()
@@ -2510,7 +2628,7 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub mainViewport_Loaded(sender As Object, e As RoutedEventArgs) Handles mainViewport.Loaded
-        'Call mainViewport.CameraController.ChangeDirection(New Vector3D(0, 0, -1), New Vector3D(0, 1, 0))
+        If iRedrawCount = 1 AndAlso oAll IsNot Nothing AndAlso oAll.Children.Count > 0 Then ResetScene()
     End Sub
 
     Private Sub mainViewport_MouseDoubleClick(sender As Object, e As Input.MouseButtonEventArgs) Handles mainViewport.MouseDoubleClick
@@ -2588,6 +2706,7 @@ Friend Class cHolosViewer
         Dim sTextureSize As String = If(oChunks.Count = 0, "-", If(textureLimit = 0, "original", If(bAutomaticQuality, "auto ", "") & textureLimit.ToString()))
         Dim textureMiB = oChunks.Keys.Sum(Function(chunk) chunk.TexturePixels) * 4.0 / 1048576.0
         perfText.Text = $"WPF FPS     {fps,10:F1}" & vbCrLf &
+                        $"Base ms     {firstSceneMs,10:F1}" & vbCrLf &
                         $"Redraw ms   {buildMs,10:F1}" & vbCrLf &
                         $"Redraw #    {iRedrawCount,10:N0}" & vbCrLf &
                         $"Hit test ms {pickMs,10:F2}" & vbCrLf &
@@ -2596,6 +2715,7 @@ Friend Class cHolosViewer
                         $"Vertices    {vertices,10:N0}" & vbCrLf &
                         $"Triangles   {triangles,10:N0}" & vbCrLf &
                         $"OBJ         {objState,10}" & vbCrLf &
+                        $"Culled      {objLods.Values.Where(Function(item) item.IsCulled).Count(),10}" & vbCrLf &
                         $"Max side px {sTextureSize,10}" & vbCrLf &
                         $"Tex MiB ~   {textureMiB,10:F1}" & vbCrLf &
                         "Update      " & If(lastMapOnly, "       map", "     scene") & vbCrLf &
@@ -2656,31 +2776,36 @@ Friend Class cHolosViewer
     Private Sub StopNavigation()
         hoverDelay.Stop()
         EndMotion()
+        pCancelTextureUpdate()
     End Sub
 
     Private Sub BeginMotion()
         Dim starting = Not motionDelay.IsEnabled
         motionDelay.Stop()
         If starting Then
+            pCancelTextureUpdate()
             'Skip transparency reordering during a drag, restore it once the camera settles.
             If oAll IsNot Nothing Then oAll.IsSorting = False
             If oSurfaceModel IsNot Nothing Then
                 terrainPreview = oSurfaceModel.SetPreview(True)
                 If terrainPreview Then geometryDirty = True
             End If
-            If bChunkLod Then
-                For Each entry In objLods.Values
-                    If entry.SetPreview(True, bChunkPlain) Then objPreviews += 1
-                Next
-                If objPreviews > 0 Then geometryDirty = True
-            End If
+        End If
+        If bChunkLod Then
+            objPreviews = 0
+            For Each entry In objLods.Values
+                If entry.Navigate(pScreenSize(entry), bChunkPlain) Then geometryDirty = True
+                If Not entry.IsCulled Then objPreviews += 1
+            Next
         End If
         motionDelay.Start()
     End Sub
 
     Private Sub EndMotion() Handles motionDelay.Tick
+        Dim wasMoving = motionDelay.IsEnabled
         motionDelay.Stop()
-        If objPreviews > 0 Then
+        If wasMoving AndAlso objLods.Count > 0 Then
+            If bAutomaticQuality AndAlso Not exporting Then textureDelay.Start()
             For Each entry In objLods.Values
                 entry.SetPreview(False)
             Next
@@ -2742,11 +2867,13 @@ Friend Class cHolosViewer
     End Function
 
     Friend Sub DeleteChunk(Chunk As cItemChunk3D)
-        Dim oModel As ModelVisual3D = oChunks(Chunk)
+        If oSceneLoad IsNot Nothing Then Invalidate(InvalidateType.Chunks)
+        pCancelTextureUpdate()
+        Dim oModel As ModelVisual3D = Nothing
+        If Not oChunks.TryGetValue(Chunk, oModel) Then Return
+        EndMotion()
         If oAll IsNot Nothing Then oAll.Children.Remove(oModel)
         oHotSpots.Remove(oModel)
-        oChunksHotSpots.Remove(oModel)
-        EndMotion()
         objLods.Remove(Chunk)
         oChunks.Remove(Chunk)
         geometryDirty = True
@@ -2770,7 +2897,6 @@ Friend Class cHolosViewer
         oModelOutline = New List(Of LinesVisual3D)
 
         oChunks = New Dictionary(Of cItemChunk3D, ModelVisual3D)
-        oChunksHotSpots = New Dictionary(Of ModelVisual3D, cHotSpot)
 
         oCmCaves = New Dictionary(Of cSurvey.cSurvey, DNetCMCave)
 
@@ -2792,17 +2918,6 @@ Friend Class cHolosViewer
 
 
         'AddHandler System.Windows.Media.CompositionTarget.Rendering, AddressOf CompositionTargetRendering
-    End Sub
-
-    Private Delegate Sub pResetSceneDelegate()
-
-    Private Sub pResetSceneCallback(State As Object)
-        Try
-            If Not Application.Current Is Nothing Then
-                Call Application.Current.Dispatcher.BeginInvoke(New pResetSceneDelegate(AddressOf ResetScene), Threading.DispatcherPriority.Normal, Nothing)
-            End If
-        Catch
-        End Try
     End Sub
 
     Public Sub ResetScene()

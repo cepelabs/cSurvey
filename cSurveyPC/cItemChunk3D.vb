@@ -1,4 +1,6 @@
 ﻿Imports System.IO
+Imports System.Threading
+Imports System.Threading.Tasks
 Imports System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar
 Imports System.Windows.Forms.VisualStyles.VisualStyleElement.TreeView
 Imports System.Windows.Media
@@ -139,12 +141,60 @@ Namespace cSurvey.Design.Items
             Return ImportModel(0, textures)
         End Function
 
+        Friend ReadOnly Property HasDisplayModel As Boolean
+            Get
+                Return oSourceModel IsNot Nothing
+            End Get
+        End Property
+
+        Friend ReadOnly Property DisplayLimit As Integer
+            Get
+                Return displayTextures.CurrentLimit
+            End Get
+        End Property
+
+        'Serialize imports, including when a redraw supersedes an unfinished import.
+        Private Shared ReadOnly oImportLock As New SemaphoreSlim(1, 1)
+
+        Friend Async Function PrepareDisplayAsync(limit As Integer, token As CancellationToken) As Task
+            If HasDisplayModel AndAlso DisplayLimit = limit Then Return
+            Await oImportLock.WaitAsync(token)
+            Try
+                token.ThrowIfCancellationRequested()
+                If HasDisplayModel Then
+                    Dim textures = displayTextures
+                    Dim apply As Action = Await Task.Run(Function() textures.PrepareLimit(limit, token), token)
+                    token.ThrowIfCancellationRequested()
+                    apply()
+                Else
+                    Dim textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures = Nothing
+                    Dim files = oModelFiles
+                    Dim frozen As Model3DGroup = Await Task.Run(Function()
+                                                                   Dim model = ImportModel(files, limit, textures, token)
+                                                                   model.Freeze()
+                                                                   Return model
+                                                               End Function, token)
+                    token.ThrowIfCancellationRequested()
+                    oSourceModel = textures.Attach(frozen)
+                    displayTextures = textures
+                End If
+            Finally
+                oImportLock.Release()
+            End Try
+        End Function
+
         Private Function ImportModel(limit As Integer, ByRef textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures) As Model3DGroup
-            Dim sTempPath As String = oModelFiles.WriteAll(IO.Path.GetTempPath)
+            Return ImportModel(oModelFiles, limit, textures, CancellationToken.None)
+        End Function
+
+        Private Shared Function ImportModel(files As cModelFiles3D, limit As Integer, ByRef textures As HelixToolkit.Wpf.cSurveySpecialized.ObjTextures, token As CancellationToken) As Model3DGroup
+            Dim sTempPath As String = files.WriteAll(IO.Path.GetTempPath)
             Try
                 Dim importer As New ModelImporter()
-                Dim loaded = importer.Load(IO.Path.Combine(sTempPath, oModelFiles.MainFile))
-                textures = New HelixToolkit.Wpf.cSurveySpecialized.ObjTextures(loaded, AddressOf oModelFiles.TextureData, limit)
+                token.ThrowIfCancellationRequested()
+                Dim loaded = importer.Load(IO.Path.Combine(sTempPath, files.MainFile), System.Windows.Threading.Dispatcher.CurrentDispatcher)
+                token.ThrowIfCancellationRequested()
+                textures = New HelixToolkit.Wpf.cSurveySpecialized.ObjTextures(loaded, AddressOf files.TextureData, limit)
                 Return loaded
             Finally
                 My.Computer.FileSystem.DeleteDirectory(sTempPath, FileIO.DeleteDirectoryOption.DeleteAllContents)

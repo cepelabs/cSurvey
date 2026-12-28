@@ -14,6 +14,9 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
         private static readonly TaskScheduler Worker =
             new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 1).ExclusiveScheduler;
 
+        private readonly Rect3D bounds;
+        private List<Task<MeshGeometry3D>> distantJobs;
+        private Model3DGroup distant;
         private readonly ModelVisual3D visual;
         private readonly Model3DGroup full;
         private readonly List<Task<MeshGeometry3D>> jobs = new List<Task<MeshGeometry3D>>();
@@ -26,6 +29,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
         {
             this.visual = visual;
             full = (Model3DGroup)visual.Content;
+            bounds = visual.Transform.TransformBounds(full.Bounds);
             foreach (GeometryModel3D part in full.Children)
             {
                 var mesh = part.Geometry as MeshGeometry3D;
@@ -34,7 +38,77 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             }
         }
 
-        private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh)
+        // Conservative bounds: do not cull intersecting blocks or non-standard cameras.
+        public double ScreenPixels(ProjectionCamera camera, double width, double height)
+        {
+            if (camera == null || width <= 0 || height <= 0 || bounds.IsEmpty ||
+                !camera.Transform.Value.IsIdentity) return double.PositiveInfinity;
+            var center = bounds.Location + new Vector3D(bounds.SizeX, bounds.SizeY, bounds.SizeZ) * 0.5;
+            double radius = (center - bounds.Location).Length;
+            var forward = camera.LookDirection;
+            var right = Vector3D.CrossProduct(forward, camera.UpDirection);
+            if (right.LengthSquared == 0) return double.PositiveInfinity;
+            forward.Normalize();
+            right.Normalize();
+            var up = Vector3D.CrossProduct(right, forward);
+            var delta = center - camera.Position;
+            double depth = Vector3D.DotProduct(delta, forward);
+            double x = Math.Abs(Vector3D.DotProduct(delta, right));
+            double y = Math.Abs(Vector3D.DotProduct(delta, up));
+            var ortho = camera as OrthographicCamera;
+            if (ortho != null && ortho.Width > 0)
+            {
+                if (x > ortho.Width / 2 + radius || y > ortho.Width * height / width / 2 + radius) return 0;
+                return Math.Max(1, width * 2 * radius / ortho.Width);
+            }
+            var perspective = camera as PerspectiveCamera;
+            if (perspective == null) return double.PositiveInfinity;
+            if (depth + radius < 0) return 0;
+            if (depth <= radius) return double.PositiveInfinity;
+            double tx = Math.Tan(perspective.FieldOfView * Math.PI / 360);
+            double ty = tx * height / width;
+            if (x > tx * depth + radius * Math.Sqrt(1 + tx * tx) ||
+                y > ty * depth + radius * Math.Sqrt(1 + ty * ty)) return 0;
+            return Math.Max(1, width * radius / (tx * (depth - radius)));
+        }
+
+        public bool IsCulled => visual.Content == null;
+
+        public bool Navigate(double pixels, bool untextured)
+        {
+            var previous = visual.Content;
+            if (pixels == 0)
+            {
+                visual.Content = null;
+                return previous != null;
+            }
+            if (pixels < 220 && untextured && finished)
+            {
+                if (distantJobs == null)
+                {
+                    distantJobs = new List<Task<MeshGeometry3D>>();
+                    for (int i = 0; i < jobs.Count; i++)
+                    {
+                        var mesh = jobs[i]?.Result ?? ((GeometryModel3D)full.Children[i]).Geometry as MeshGeometry3D;
+                        distantJobs.Add(mesh != null && mesh.IsFrozen && mesh.TriangleIndices.Count >= 18000
+                            ? Queue(mesh, true) : null);
+                    }
+                }
+                if (distant == null && !distantJobs.Exists(job => job != null && !job.IsCompleted))
+                    distant = BuildPreview(true, distantJobs);
+                if (distant != null)
+                {
+                    visual.Content = distant;
+                    return previous != distant;
+                }
+            }
+            if (!SetPreview(true, untextured)) visual.Content = full;
+            return previous != visual.Content;
+        }
+
+        private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh) => Queue(mesh, false);
+
+        private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh, bool distant)
         {
             // A backlog of unloaded surveys must not keep their meshes alive.
             var weak = new WeakReference<MeshGeometry3D>(mesh);
@@ -44,6 +118,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                 if (!weak.TryGetTarget(out source)) return null;
                 try
                 {
+                    if (distant) return Simplify(source, 48, true);
                     var model = Simplify(source, 192);
                     // Large, folded scans can exceed the cell or triangle budget.
                     if (model == null && source.TriangleIndices.Count > 900000)
@@ -64,7 +139,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
         {
             if (!enabled)
             {
-                if (visual.Content == reduced || visual.Content == plain) visual.Content = full;
+                if (visual.Content != full) visual.Content = full;
                 return false;
             }
             if (!finished && !Preparing)
@@ -81,13 +156,13 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             return true;
         }
 
-        private Model3DGroup BuildPreview(bool untextured)
+        private Model3DGroup BuildPreview(bool untextured, List<Task<MeshGeometry3D>> coarse = null)
         {
             var model = new Model3DGroup { Transform = full.Transform };
             for (int i = 0; i < jobs.Count; i++)
             {
                 var part = (GeometryModel3D)full.Children[i];
-                var mesh = finished ? jobs[i]?.Result : null;
+                var mesh = coarse?[i]?.Result ?? (finished ? jobs[i]?.Result : null);
                 model.Children.Add(new GeometryModel3D
                 {
                     Geometry = mesh ?? part.Geometry, Transform = part.Transform,
@@ -100,7 +175,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         // Cluster nearby vertices within one material. Separate distant UV islands
         // and keep the original position, UV and normal of each representative.
-        private static MeshGeometry3D Simplify(MeshGeometry3D mesh, int resolution)
+        private static MeshGeometry3D Simplify(MeshGeometry3D mesh, int resolution, bool omitTexture = false)
         {
             var points = mesh.Positions;
             var indices = mesh.TriangleIndices;
@@ -109,7 +184,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             var bounds = mesh.Bounds;
             double extent = Math.Max(bounds.SizeX, Math.Max(bounds.SizeY, bounds.SizeZ));
             if (!(extent > 0) || indices.Count % 3 != 0 || points.Count > 12000000) return null;
-            bool textured = uv.Count == points.Count;
+            bool textured = !omitTexture && uv.Count == points.Count;
             bool smooth = normals.Count == points.Count;
             double scale = Math.Min(resolution, Math.Sqrt(indices.Count / 36.0)) / extent;
             var cells = new Dictionary<long, int>();

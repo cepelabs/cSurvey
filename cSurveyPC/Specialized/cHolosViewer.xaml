@@ -61,6 +61,14 @@
                 </StackPanel>
             </Button>
         </Grid>
+        <Border x:Name="pnlLoading" Visibility="Collapsed" IsHitTestVisible="False"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"
+                Background="#EB142334" Padding="12,8" CornerRadius="5">
+            <StackPanel Width="172">
+                <TextBlock Name="lblLoading" Foreground="White" Margin="0,0,0,5"/>
+                <ProgressBar Name="barLoading" Height="4" BorderThickness="0" Foreground="#72E4D2" Background="#506779"/>
+            </StackPanel>
+        </Border>
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
             <Border x:Name="perfPanel" Visibility="Collapsed" Background="#EB142334" Padding="12" CornerRadius="5">
                 <StackPanel>

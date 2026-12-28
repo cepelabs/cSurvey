@@ -298,6 +298,12 @@ Namespace cSurvey.Design3D
             Return oItems.Count > 0
         End Function
 
+        Friend ReadOnly Property ModelSize As Long
+            Get
+                Return If(oItems.Contains(sMainFile), oItems(sMainFile).Data.LongLength, 0L)
+            End Get
+        End Property
+
         Friend ReadOnly Property TextureCount As Integer
             Get
                 Dim iCount As Integer

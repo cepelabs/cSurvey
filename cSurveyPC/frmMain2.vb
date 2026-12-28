@@ -19694,7 +19694,7 @@ Friend Class frmMain2
 
     Private Sub btnExport_Popup(sender As Object, e As EventArgs) Handles btnExport.Popup
         If bHolos Then
-            btnExport3D.Enabled = oHolos.RedrawCount > 0
+            btnExport3D.Enabled = oHolos.CanExport
         Else
             btnExport3D.Enabled = False
         End If

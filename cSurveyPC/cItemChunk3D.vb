@@ -22,6 +22,7 @@ Namespace cSurvey.Design.Items
         'Private oModel As Model3DGroup
         Private oModelTransform As cTransform3D
 
+        Private oSourceModel As Model3DGroup
         Private oCachedModel As Model3DGroup
 
         Private iModelCutMode As cIModelOptions3D.CutModeEnum
@@ -59,11 +60,15 @@ Namespace cSurvey.Design.Items
                 Dim oImage As BitmapImage = Brush.ImageSource
                 Dim oUri = oImage.UriSource
                 If oUri IsNot Nothing Then
-                    Dim oNewImage As BitmapImage = New BitmapImage()
-                    oNewImage.BeginInit()
-                    oNewImage.CacheOption = BitmapCacheOption.OnLoad
-                    oNewImage.StreamSource = New MemoryStream(My.Computer.FileSystem.ReadAllBytes(oUri.ToString))
-                    oNewImage.EndInit()
+                    Dim oNewImage As New BitmapImage()
+                    Dim filename = If(oUri.IsAbsoluteUri AndAlso oUri.IsFile, oUri.LocalPath, oUri.ToString())
+                    Using stream As FileStream = File.OpenRead(filename)
+                        oNewImage.BeginInit()
+                        oNewImage.CacheOption = BitmapCacheOption.OnLoad
+                        oNewImage.StreamSource = stream
+                        oNewImage.EndInit()
+                    End Using
+                    If oNewImage.CanFreeze Then oNewImage.Freeze()
                     Brush.ImageSource = oNewImage
                 End If
             End If
@@ -106,7 +111,19 @@ Namespace cSurvey.Design.Items
                     iModelCutMode = Options.ChunkCutMode
                 End If
                 If oCachedModel Is Nothing Then
-                    oCachedModel = LoadModel()
+                    'CuttingPlaneGroup replaces geometry on its models. Keep the source out of the visual tree.
+                    If oSourceModel Is Nothing Then
+                        oSourceModel = LoadModel()
+                        For Each part As GeometryModel3D In oSourceModel.Children
+                            If part.Geometry IsNot Nothing AndAlso part.Geometry.CanFreeze Then part.Geometry.Freeze()
+                        Next
+                    End If
+                    oCachedModel = New Model3DGroup With {.Transform = oSourceModel.Transform}
+                    For Each part As GeometryModel3D In oSourceModel.Children
+                        oCachedModel.Children.Add(New GeometryModel3D With {
+                            .Geometry = part.Geometry, .Transform = part.Transform,
+                            .Material = part.Material, .BackMaterial = part.BackMaterial})
+                    Next
                     Call oOriginalMaterialCache.Clear()
                     For Each oSubModel As GeometryModel3D In oCachedModel.Children
                         oOriginalMaterialCache.Add(oSubModel, {oSubModel.Material, oSubModel.BackMaterial})
@@ -114,12 +131,11 @@ Namespace cSurvey.Design.Items
                 End If
 
                 If Options.DrawChunkColoringMode = cOptions3D.ChunkColoringMode.CavesAndBranches Then
+                    Dim oColor = MyBase.Survey.Properties.CaveInfos.GetColor(MyBase.Cave, MyBase.Branch, System.Drawing.Color.LightGray)
+                    If Options.ChunkColorGray Then oColor = modPaint.GrayColor(oColor)
+                    Dim sharedMaterial = MaterialHelper.CreateMaterial(oColor.ToMediaColor)
                     For Each oSubModel As GeometryModel3D In oCachedModel.Children
-                        Dim oColor As System.Drawing.Color = MyBase.Survey.Properties.CaveInfos.GetColor(MyBase.Cave, MyBase.Branch, System.Drawing.Color.LightGray)
-                        If Options.ChunkColorGray Then
-                            oColor = modPaint.GrayColor(oColor)
-                        End If
-                        oSubModel.Material = MaterialHelper.CreateMaterial(oColor.ToMediaColor)
+                        oSubModel.Material = sharedMaterial
                         oSubModel.BackMaterial = oSubModel.Material
                     Next
                 Else
@@ -140,18 +156,17 @@ Namespace cSurvey.Design.Items
         ''' <returns></returns>
         Public Function LoadModel() As Model3DGroup
             Dim sTempPath As String = oModelFiles.WriteAll(IO.Path.GetTempPath)
-            Dim oM As ModelImporter = New ModelImporter
-            Dim oLoadedModel As Model3DGroup = oM.Load(IO.Path.Combine(sTempPath, oModelFiles.MainFile))
-            'model use bitmap in materials
-            'bitmapsource have to be deleted but bitmap are loaded only when model is rendered and no event is raise or some else to detect if file is free to be deleted.
-            'So, to allow deleting now, I change bitmap with stream and, finally I delete all temp files.
-            'TODO: this is horrible...use a lot of diskspace and a lot of memory. At least have to be use only stream but I don't find a way without changing Helix source code.
-            For Each oChildModel As GeometryModel3D In oLoadedModel.Children
-                Call pProcessMaterial(oChildModel.Material)
-                Call pProcessMaterial(oChildModel.BackMaterial)
-            Next
-            My.Computer.FileSystem.DeleteDirectory(sTempPath, FileIO.DeleteDirectoryOption.DeleteAllContents)
-            Return oLoadedModel
+            Try
+                Dim importer As New ModelImporter()
+                Dim loaded = importer.Load(IO.Path.Combine(sTempPath, oModelFiles.MainFile))
+                For Each part As GeometryModel3D In loaded.Children
+                    pProcessMaterial(part.Material)
+                    pProcessMaterial(part.BackMaterial)
+                Next
+                Return loaded
+            Finally
+                My.Computer.FileSystem.DeleteDirectory(sTempPath, FileIO.DeleteDirectoryOption.DeleteAllContents)
+            End Try
         End Function
 
         ''' <summary>

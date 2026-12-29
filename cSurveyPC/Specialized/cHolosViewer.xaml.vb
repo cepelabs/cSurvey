@@ -2707,6 +2707,7 @@ Friend Class cHolosViewer
         bSceneReady = False
         StopNavigation()
         objLods.Clear()
+        coarseMotion = False
         oChunks.Clear()
         If oOutlineUpdateTimer IsNot Nothing Then
             oOutlineUpdateTimer.Stop()
@@ -2884,6 +2885,10 @@ Friend Class cHolosViewer
         Dim objState As String = If(oChunks.Count = 0, "-", If(Not bChunkLod, "full", If(objLods.Count = 0, "cut/full", "full")))
         If objLods.Values.Any(Function(entry) entry.Preparing) Then objState = "building"
         If objPreviews > 0 Then objState = If(bChunkPlain, "plain ", "LOD ") & objPreviews.ToString()
+        If adaptiveMotion Then
+            Dim coarseCount = objLods.Values.Where(Function(item) item.UsingCoarse).Count()
+            objState = If(coarseMotion, "low ", "std ") & coarseCount & "/" & objPreviews
+        End If
         Dim sTextureSize As String = If(oChunks.Count = 0, "-", If(textureLimit = 0, "original", If(bAutomaticQuality, "auto ", "") & textureLimit.ToString()))
         Dim textureMiB = oChunks.Keys.Sum(Function(chunk) chunk.TexturePixels) * 4.0 / 1048576.0
         perfText.Text = $"WPF FPS     {fps,10:F1}" & vbCrLf &
@@ -2960,11 +2965,44 @@ Friend Class cHolosViewer
         pCancelTextureUpdate()
     End Sub
 
+    Private adaptiveMotion, coarseMotion As Boolean
+    Private ReadOnly motionClock As New System.Diagnostics.Stopwatch()
+    Private motionStamp As TimeSpan
+    Private motionFrames As Integer
+
+    Private Sub MotionFrame(sender As Object, args As EventArgs)
+        Dim stamp = DirectCast(args, Media.RenderingEventArgs).RenderingTime
+        If stamp = motionStamp Then Return
+        motionStamp = stamp
+        If Not motionClock.IsRunning Then
+            motionClock.Start()
+            Return
+        End If
+        motionFrames += 1
+        Dim elapsed = motionClock.Elapsed.TotalSeconds
+        If elapsed < If(coarseMotion, 2.0, 0.45) Then Return
+        Dim rate = motionFrames / elapsed
+        motionFrames = 0
+        motionClock.Restart()
+        ' Reduce quickly, recover only after sustained headroom.
+        If rate < 20 Then
+            coarseMotion = True
+        ElseIf rate > 32 Then
+            coarseMotion = False
+        End If
+    End Sub
+
     Private Sub BeginMotion()
         Dim starting = Not motionDelay.IsEnabled
         motionDelay.Stop()
         If starting Then
             pCancelTextureUpdate()
+            adaptiveMotion = bChunkLod AndAlso bChunkPlain AndAlso objLods.Count > 0
+            If adaptiveMotion Then
+                motionClock.Reset()
+                motionFrames = 0
+                AddHandler Media.CompositionTarget.Rendering, AddressOf MotionFrame
+            End If
             'Skip transparency reordering during a drag, restore it once the camera settles.
             If oAll IsNot Nothing Then oAll.IsSorting = False
             If oSurfaceModel IsNot Nothing Then
@@ -2975,7 +3013,7 @@ Friend Class cHolosViewer
         If bChunkLod Then
             objPreviews = 0
             For Each entry In objLods.Values
-                If entry.Navigate(pScreenSize(entry), bChunkPlain) Then geometryDirty = True
+                If entry.Navigate(pScreenSize(entry), bChunkPlain, coarseMotion) Then geometryDirty = True
                 If Not entry.IsCulled Then objPreviews += 1
             Next
         End If
@@ -2983,6 +3021,11 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub EndMotion() Handles motionDelay.Tick
+        If adaptiveMotion Then
+            RemoveHandler Media.CompositionTarget.Rendering, AddressOf MotionFrame
+            adaptiveMotion = False
+            motionClock.Stop()
+        End If
         Dim wasMoving = motionDelay.IsEnabled
         motionDelay.Stop()
         If wasMoving AndAlso objLods.Count > 0 Then

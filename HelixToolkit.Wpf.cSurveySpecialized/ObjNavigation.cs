@@ -74,7 +74,9 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         public bool IsCulled => visual.Content == null;
 
-        public bool Navigate(double pixels, bool untextured)
+        public bool UsingCoarse => distant != null && visual.Content == distant;
+
+        public bool Navigate(double pixels, bool untextured, bool coarse = false)
         {
             var previous = visual.Content;
             if (pixels == 0)
@@ -82,7 +84,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                 visual.Content = null;
                 return previous != null;
             }
-            if (pixels < 220 && untextured && finished)
+            if ((coarse || pixels < 220) && untextured && finished)
             {
                 if (distantJobs == null)
                 {
@@ -118,7 +120,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                 if (!weak.TryGetTarget(out source)) return null;
                 try
                 {
-                    if (distant) return Simplify(source, 48, true);
+                    if (distant) return Simplify(source, 48, true) ?? Simplify(source, 24, true);
                     var model = Simplify(source, 192);
                     // Large, folded scans can exceed the cell or triangle budget.
                     if (model == null && source.TriangleIndices.Count > 900000)

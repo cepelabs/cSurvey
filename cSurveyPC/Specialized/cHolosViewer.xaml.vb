@@ -2707,7 +2707,7 @@ Friend Class cHolosViewer
         bSceneReady = False
         StopNavigation()
         objLods.Clear()
-        coarseMotion = False
+        motionLevel = 0
         oChunks.Clear()
         If oOutlineUpdateTimer IsNot Nothing Then
             oOutlineUpdateTimer.Stop()
@@ -2796,8 +2796,16 @@ Friend Class cHolosViewer
     End Sub
 
     Private Sub mainViewport_CameraChanged(sender As Object, e As RoutedEventArgs) Handles mainViewport.CameraChanged
-        If IsVisible AndAlso Not exporting AndAlso oAll IsNot Nothing Then BeginMotion()
-        Dim oPoint1 As Point3D = mainViewport.Camera.Position
+        If IsVisible AndAlso Not exporting AndAlso oAll IsNot Nothing Then
+            cameraPending = True
+            If Not motionDelay.IsEnabled Then BeginMotion()
+        Else
+            PublishCamera()
+        End If
+    End Sub
+
+    Private Sub PublishCamera()
+        cameraPending = False
         Dim oV1 As Vector3D = mainViewport.Camera.LookDirection
         Dim c1 As Single = Math.Sqrt(oV1.X ^ 2 + oV1.Y ^ 2)
         Dim sInclination As Single = RadiansToDegree(Math.Atan(c1 / oV1.Z))
@@ -2886,8 +2894,8 @@ Friend Class cHolosViewer
         If objLods.Values.Any(Function(entry) entry.Preparing) Then objState = "building"
         If objPreviews > 0 Then objState = If(bChunkPlain, "plain ", "LOD ") & objPreviews.ToString()
         If adaptiveMotion Then
-            Dim coarseCount = objLods.Values.Where(Function(item) item.UsingCoarse).Count()
-            objState = If(coarseMotion, "low ", "std ") & coarseCount & "/" & objPreviews
+            Dim reducedCount = objLods.Values.Where(Function(item) If(motionLevel = 2, item.UsingMinimal, item.UsingCoarse)).Count()
+            objState = If(motionLevel = 2, "min ", If(motionLevel = 1, "low ", "std ")) & reducedCount & "/" & objPreviews
         End If
         Dim sTextureSize As String = If(oChunks.Count = 0, "-", If(textureLimit = 0, "original", If(bAutomaticQuality, "auto ", "") & textureLimit.ToString()))
         Dim textureMiB = oChunks.Keys.Sum(Function(chunk) chunk.TexturePixels) * 4.0 / 1048576.0
@@ -2965,7 +2973,9 @@ Friend Class cHolosViewer
         pCancelTextureUpdate()
     End Sub
 
-    Private adaptiveMotion, coarseMotion As Boolean
+    Private adaptiveMotion, cameraPending As Boolean
+    Private motionLevel As Integer
+    Private fastSeconds As Double
     Private ReadOnly motionClock As New System.Diagnostics.Stopwatch()
     Private motionStamp As TimeSpan
     Private motionFrames As Integer
@@ -2974,54 +2984,66 @@ Friend Class cHolosViewer
         Dim stamp = DirectCast(args, Media.RenderingEventArgs).RenderingTime
         If stamp = motionStamp Then Return
         motionStamp = stamp
+        If Not cameraPending Then Return
+        motionDelay.Stop()
+        motionDelay.Start()
+        PublishCamera()
+        If Not motionDelay.IsEnabled Then Return
+        If adaptiveMotion Then SampleMotion()
+        RefreshMotion()
+    End Sub
+
+    Private Sub SampleMotion()
         If Not motionClock.IsRunning Then
             motionClock.Start()
             Return
         End If
         motionFrames += 1
         Dim elapsed = motionClock.Elapsed.TotalSeconds
-        If elapsed < If(coarseMotion, 2.0, 0.45) Then Return
+        If elapsed < 0.45 Then Return
         Dim rate = motionFrames / elapsed
         motionFrames = 0
         motionClock.Restart()
         ' Reduce quickly, recover only after sustained headroom.
-        If rate < 20 Then
-            coarseMotion = True
-        ElseIf rate > 32 Then
-            coarseMotion = False
+        If rate < 20 AndAlso motionLevel = 0 Then
+            motionLevel = 1
+        ElseIf rate < 12 AndAlso motionLevel = 1 Then
+            motionLevel = 2
+        End If
+        fastSeconds = If(rate > 32, fastSeconds + elapsed, 0.0)
+        If fastSeconds >= 2.0 Then
+            motionLevel = Math.Max(0, motionLevel - 1)
+            fastSeconds = 0
         End If
     End Sub
 
     Private Sub BeginMotion()
-        Dim starting = Not motionDelay.IsEnabled
-        motionDelay.Stop()
-        If starting Then
-            pCancelTextureUpdate()
-            adaptiveMotion = bChunkLod AndAlso bChunkPlain AndAlso objLods.Count > 0
-            If adaptiveMotion Then
-                motionClock.Reset()
-                motionFrames = 0
-                AddHandler Media.CompositionTarget.Rendering, AddressOf MotionFrame
-            End If
-            'Skip transparency reordering during a drag, restore it once the camera settles.
-            If oAll IsNot Nothing Then oAll.IsSorting = False
-            If oSurfaceModel IsNot Nothing Then
-                terrainPreview = oSurfaceModel.SetPreview(True)
-                If terrainPreview Then geometryDirty = True
-            End If
+        motionDelay.Start()
+        pCancelTextureUpdate()
+        adaptiveMotion = bChunkLod AndAlso bChunkPlain AndAlso objLods.Count > 0
+        motionClock.Reset()
+        motionFrames = 0
+        fastSeconds = 0
+        AddHandler Media.CompositionTarget.Rendering, AddressOf MotionFrame
+        If oAll IsNot Nothing Then oAll.IsSorting = False
+        If oSurfaceModel IsNot Nothing Then
+            terrainPreview = oSurfaceModel.SetPreview(True)
+            If terrainPreview Then geometryDirty = True
         End If
+    End Sub
+
+    Private Sub RefreshMotion()
         If bChunkLod Then
             objPreviews = 0
             For Each entry In objLods.Values
-                If entry.Navigate(pScreenSize(entry), bChunkPlain, coarseMotion) Then geometryDirty = True
+                If entry.Navigate(pScreenSize(entry), bChunkPlain, motionLevel >= 1, motionLevel = 2) Then geometryDirty = True
                 If Not entry.IsCulled Then objPreviews += 1
             Next
         End If
-        motionDelay.Start()
     End Sub
 
     Private Sub EndMotion() Handles motionDelay.Tick
-        If adaptiveMotion Then
+        If motionDelay.IsEnabled Then
             RemoveHandler Media.CompositionTarget.Rendering, AddressOf MotionFrame
             adaptiveMotion = False
             motionClock.Stop()
@@ -3042,6 +3064,7 @@ Friend Class cHolosViewer
             terrainPreview = False
             geometryDirty = True
         End If
+        If cameraPending Then PublishCamera()
     End Sub
 
     Private Sub LeaveViewport() Handles mainViewport.MouseLeave

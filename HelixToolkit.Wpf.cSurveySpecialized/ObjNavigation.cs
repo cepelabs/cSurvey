@@ -17,6 +17,8 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
         private readonly Rect3D bounds;
         private List<Task<MeshGeometry3D>> distantJobs;
         private Model3DGroup distant;
+        private List<Task<MeshGeometry3D>> minimalJobs;
+        private Model3DGroup minimal;
         private readonly ModelVisual3D visual;
         private readonly Model3DGroup full;
         private readonly List<Task<MeshGeometry3D>> jobs = new List<Task<MeshGeometry3D>>();
@@ -74,9 +76,10 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         public bool IsCulled => visual.Content == null;
 
-        public bool UsingCoarse => distant != null && visual.Content == distant;
+        public bool UsingMinimal => minimal != null && visual.Content == minimal;
+        public bool UsingCoarse => UsingMinimal || (distant != null && visual.Content == distant);
 
-        public bool Navigate(double pixels, bool untextured, bool coarse = false)
+        public bool Navigate(double pixels, bool untextured, bool coarse = false, bool useMinimal = false)
         {
             var previous = visual.Content;
             if (pixels == 0)
@@ -84,7 +87,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                 visual.Content = null;
                 return previous != null;
             }
-            if ((coarse || pixels < 220) && untextured && finished)
+            if ((useMinimal || coarse || pixels < 220) && untextured && finished)
             {
                 if (distantJobs == null)
                 {
@@ -100,8 +103,20 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                     distant = BuildPreview(true, distantJobs);
                 if (distant != null)
                 {
-                    visual.Content = distant;
-                    return previous != distant;
+                    if (useMinimal && minimalJobs == null)
+                    {
+                        minimalJobs = new List<Task<MeshGeometry3D>>();
+                        foreach (GeometryModel3D part in distant.Children)
+                        {
+                            var mesh = part.Geometry as MeshGeometry3D;
+                            minimalJobs.Add(mesh != null && mesh.IsFrozen && mesh.TriangleIndices.Count >= 3000
+                                ? Queue(mesh, true, true) : null);
+                        }
+                    }
+                    if (useMinimal && minimal == null && !minimalJobs.Exists(job => job != null && !job.IsCompleted))
+                        minimal = BuildPreview(true, minimalJobs, distant);
+                    visual.Content = useMinimal && minimal != null ? minimal : distant;
+                    return previous != visual.Content;
                 }
             }
             if (!SetPreview(true, untextured)) visual.Content = full;
@@ -110,7 +125,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
 
         private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh) => Queue(mesh, false);
 
-        private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh, bool distant)
+        private static Task<MeshGeometry3D> Queue(MeshGeometry3D mesh, bool distant, bool minimal = false)
         {
             // A backlog of unloaded surveys must not keep their meshes alive.
             var weak = new WeakReference<MeshGeometry3D>(mesh);
@@ -120,6 +135,7 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
                 if (!weak.TryGetTarget(out source)) return null;
                 try
                 {
+                    if (minimal) return Simplify(source, 18, true);
                     if (distant) return Simplify(source, 48, true) ?? Simplify(source, 24, true);
                     var model = Simplify(source, 192);
                     // Large, folded scans can exceed the cell or triangle budget.
@@ -158,13 +174,13 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             return true;
         }
 
-        private Model3DGroup BuildPreview(bool untextured, List<Task<MeshGeometry3D>> coarse = null)
+        private Model3DGroup BuildPreview(bool untextured, List<Task<MeshGeometry3D>> coarse = null, Model3DGroup fallback = null)
         {
             var model = new Model3DGroup { Transform = full.Transform };
             for (int i = 0; i < jobs.Count; i++)
             {
-                var part = (GeometryModel3D)full.Children[i];
-                var mesh = coarse?[i]?.Result ?? (finished ? jobs[i]?.Result : null);
+                var part = (GeometryModel3D)(fallback ?? full).Children[i];
+                var mesh = coarse?[i]?.Result ?? (fallback == null && finished ? jobs[i]?.Result : null);
                 model.Children.Add(new GeometryModel3D
                 {
                     Geometry = mesh ?? part.Geometry, Transform = part.Transform,

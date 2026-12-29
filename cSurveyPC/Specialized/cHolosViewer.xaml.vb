@@ -559,14 +559,19 @@ Friend Class cHolosViewer
 
     <Flags> Public Enum InvalidateType
         None = 0
-        Selection = 0
         SurfaceTexture = 1
-        SurfaceModel = 3
-        Caves = 4
+        SurfaceModel = 2
+        Plot = 4
         ModelMode = 8
-        Chunks = 9
         CameraMove = 16
-        All = 255
+        Chunks = 32
+        Stations = 64
+        Caves = Plot Or Stations
+        SurfaceOpacity = 128
+        ChunkTextures = 512
+        ChunkNavigation = 1024
+        ChunkItem = 2048
+        All = SurfaceTexture Or SurfaceModel Or Caves Or ModelMode Or Chunks Or SurfaceOpacity Or ChunkTextures Or ChunkNavigation Or ChunkItem
         [Error] = 256
     End Enum
 
@@ -659,6 +664,8 @@ Friend Class cHolosViewer
 
     Public Sub Reset()
         iRedrawCount = 0
+        changedChunks.Clear()
+        sceneOptions = Nothing
         iInvalidated = InvalidateType.All
         Call pClearViewport()
     End Sub
@@ -803,47 +810,225 @@ Friend Class cHolosViewer
         Return Not failed AndAlso Not token.IsCancellationRequested
     End Function
 
+    Private Const caveLayers As InvalidateType = InvalidateType.Caves Or InvalidateType.ModelMode
+    Private Const surfaceLayers As InvalidateType = InvalidateType.SurfaceTexture Or InvalidateType.SurfaceModel Or InvalidateType.SurfaceOpacity
+    Private Const chunkLayers As InvalidateType = InvalidateType.Chunks Or InvalidateType.ChunkItem Or InvalidateType.ChunkTextures Or InvalidateType.ChunkNavigation
+    Private ReadOnly changedChunks As New HashSet(Of cItemChunk3D)
+    Private sceneOptions As cOptions3D
+    Private sceneCave As String
+    Private sceneBranch As String
+    Private lastUpdate As String = "scene"
+
+    Friend Sub InvalidateChunk(chunk As cItemChunk3D)
+        changedChunks.Add(chunk)
+        Invalidate(InvalidateType.ChunkItem)
+    End Sub
+
+    Private Function pChangedLayers(survey As cSurvey.cSurvey, options As cOptions3D, selection As Helper.Editor.cIEditDesignSelection) As InvalidateType
+        Dim layers = iInvalidated And Not InvalidateType.CameraMove
+        If Not CanExport OrElse oAll Is Nothing OrElse survey IsNot oSurvey OrElse survey.Invalidated OrElse
+            options IsNot sceneOptions OrElse selection.CurrentCave <> sceneCave OrElse selection.CurrentBranch <> sceneBranch OrElse
+            layers = InvalidateType.None OrElse (layers And InvalidateType.Error) <> 0 Then Return InvalidateType.All
+        Return layers
+    End Function
+
+    Private Sub pDetach(visuals As List(Of ModelVisual3D))
+        For Each visual In visuals
+            oAll.Children.Remove(visual)
+        Next
+        visuals.Clear()
+    End Sub
+
+    Private Sub pRefreshCaves(options As cOptions3D, selection As Helper.Editor.cIEditDesignSelection, layers As InvalidateType)
+        Dim plot = (layers And InvalidateType.Plot) <> 0
+        Dim stations = (layers And InvalidateType.Stations) <> 0
+        Dim model = (layers And InvalidateType.ModelMode) <> 0
+        If plot Then pDetach(oPlots)
+        If stations Then pDetach(oCaves)
+        If plot OrElse stations Then
+            For Each hotspot In oCavesHotSpots.Values.ToList()
+                Dim remove = If(TypeOf hotspot.SourceItem Is cTrigPoint, stations, plot)
+                If remove Then
+                    oSelectors.Children.Remove(hotspot.Model)
+                    oHotSpots.Remove(hotspot.Model)
+                    oCavesHotSpots.Remove(hotspot.Model)
+                End If
+            Next
+        End If
+        If model Then
+            pDetach(oModels)
+            For Each line In oModelOutline
+                oAll.Children.Remove(line)
+            Next
+            oModelOutline.Clear()
+            oCmCaves.Clear()
+            bModelOutline = False
+            bModelOutlineDisabled = False
+        End If
+        If (model AndAlso options.DrawModel) OrElse (plot AndAlso options.DrawPlot AndAlso options.DrawLRUD) Then pCalculateModelData(options)
+        pCaves(options, selection, layers)
+        If plot Then
+            For Each visual In oPlots
+                oAll.Children.Add(visual)
+            Next
+        End If
+        If stations Then
+            For Each visual In oCaves
+                oAll.Children.Add(visual)
+            Next
+        End If
+        If model Then
+            For Each visual In oModels
+                oAll.Children.Add(visual)
+            Next
+        End If
+        If oSelectors IsNot Nothing Then
+            If oSelectors.Children.Count = 0 Then
+                oAll.Children.Remove(oSelectors)
+                oSelectors = Nothing
+            ElseIf Not oAll.Children.Contains(oSelectors) Then
+                oAll.Children.Add(oSelectors)
+            End If
+        End If
+        For Each hotspot In oCavesHotSpots.Values
+            oHotSpots(hotspot.Model) = hotspot
+        Next
+    End Sub
+
+    Private Sub pCalculateModelData(options As cOptions3D)
+        Dim mode = oSurvey.Properties.ThreeDModelMode
+        If mode <= cProperties.ThreeDModelModeEnum.Simple Then Return
+        pCalculateSubData(oSurvey, mode)
+        If options.DrawLinkedSurveys Then
+            For Each linked In oSurvey.LinkedSurveys.GetSelected("design.3d").Select(Function(item) item.LinkedSurvey).ToList()
+                pCalculateSubData(linked, mode)
+            Next
+        End If
+    End Sub
+
+    Private Sub pRefreshSurface(options As cOptions3D, layers As InvalidateType)
+        If options.SurfaceOptions.DrawSurface AndAlso oSurfaceModel IsNot Nothing AndAlso (layers And InvalidateType.SurfaceModel) = 0 Then
+            Dim opacity = 1 - options.SurfaceOptions.Elevation.Transparency
+            If (layers And InvalidateType.SurfaceTexture) <> 0 Then
+                Using image As Bitmap = GetSurfaceImage(oSurvey, options.SurfaceOptions, oSurvey.Properties.ThreeDSurfaceTextureLod)
+                    If oSurfaceModel.ReplaceMap(image, opacity) Then Return
+                End Using
+            ElseIf oSurfaceModel.ChangeOpacity(opacity) Then
+                Return
+            End If
+        End If
+        pDetach(oSurfaces)
+        For Each hotspot In oSurfacesHotSpots.Values
+            oHotSpots.Remove(hotspot.Model)
+        Next
+        oSurfacesHotSpots.Clear()
+        oSurfaceModel = Nothing
+        If options.SurfaceOptions.DrawSurface Then
+            pSurface(options)
+            For Each visual In oSurfaces
+                oAll.Children.Add(visual)
+            Next
+            For Each hotspot In oSurfacesHotSpots.Values
+                oHotSpots.Add(hotspot.Model, hotspot)
+            Next
+        End If
+    End Sub
+
+    Private Async Function pRefreshChunks(options As cOptions3D, selection As Helper.Editor.cIEditDesignSelection, layers As InvalidateType, token As System.Threading.CancellationToken) As System.Threading.Tasks.Task(Of Boolean)
+        Dim visible As New List(Of cItemChunk3D)
+        If options.DrawChunks Then
+            Dim previousLimit = textureLimit
+            pSetChunkQuality(options, selection, visible)
+            If (layers And chunkLayers) = InvalidateType.ChunkNavigation Then textureLimit = previousLimit
+        End If
+        Dim keep As New HashSet(Of cItemChunk3D)(visible)
+        Dim cutting = options.ChunkCutMode = cIModelOptions3D.CutModeEnum.RemoveCeiling
+        Dim additions As New List(Of cItemChunk3D)
+        For Each chunk In oChunks.Keys.ToList()
+            Dim visual = oChunks(chunk)
+            If Not keep.Contains(chunk) OrElse cutting <> (TypeOf visual Is CuttingPlaneGroup) OrElse
+                (cutting AndAlso (changedChunks.Contains(chunk) OrElse (layers And InvalidateType.Chunks) <> 0)) Then
+                pDetachChunk(chunk)
+            End If
+        Next
+        For Each chunk In visible
+            Dim visual As ModelVisual3D = Nothing
+            If Not oChunks.TryGetValue(chunk, visual) Then
+                additions.Add(chunk)
+                Continue For
+            End If
+            If changedChunks.Contains(chunk) Then
+                visual.Transform = pChunkTransform(chunk, options)
+                objLods.Remove(chunk)
+            End If
+            If (layers And InvalidateType.Chunks) <> 0 Then
+                visual.Content = chunk.GetModel(options, chunk.DisplayLimit)
+                objLods.Remove(chunk)
+            End If
+            If Not bChunkLod Then
+                objLods.Remove(chunk)
+            ElseIf Not cutting AndAlso Not objLods.ContainsKey(chunk) Then
+                objLods.Add(chunk, New ObjNavigation(visual))
+            End If
+        Next
+        If additions.Count > 0 Then
+            If Not Await pLoadChunks(additions, options, token) Then Return False
+        End If
+        If token.IsCancellationRequested Then Return False
+        If (layers And (InvalidateType.Chunks Or InvalidateType.ChunkTextures Or InvalidateType.ChunkItem)) = 0 Then Return True
+        Dim updates = visible.Where(Function(item) item.DisplayLimit <> pTextureTarget(item)).ToList()
+        For index As Integer = 0 To updates.Count - 1
+            If token.IsCancellationRequested Then Return False
+            Dim chunk = updates(index)
+            pLoadProgress(GetLocalizedString("holos.progress7"), index, updates.Count)
+            Await chunk.PrepareDisplayAsync(pTextureTarget(chunk), token)
+        Next
+        Return True
+    End Function
+
+    Private Sub pDetachChunk(chunk As cItemChunk3D)
+        Dim visual = oChunks(chunk)
+        If oAll IsNot Nothing Then oAll.Children.Remove(visual)
+        oHotSpots.Remove(visual)
+        objLods.Remove(chunk)
+        oChunks.Remove(chunk)
+        geometryDirty = True
+    End Sub
+
     Public Async Sub Redraw(Survey As cSurvey.cSurvey, ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
         Dim buildClock = System.Diagnostics.Stopwatch.StartNew()
-        lastMapOnly = False
+        Dim layers = pChangedLayers(Survey, PaintOptions, Selection)
+        Dim rebuild = layers = InvalidateType.All
         If Survey Is oSurvey Then
             iRedrawCount += 1
-            If CanExport AndAlso Not bModelOutline AndAlso (iInvalidated And Not InvalidateType.CameraMove) = InvalidateType.SurfaceTexture AndAlso
-                oSurfaceModel IsNot Nothing AndAlso PaintOptions.SurfaceOptions.DrawSurface AndAlso
-                Not Survey.Invalidated Then
-                Try
-                    Using image As Bitmap = GetSurfaceImage(Survey, PaintOptions.SurfaceOptions, Survey.Properties.ThreeDSurfaceTextureLod)
-                        lastMapOnly = oSurfaceModel.ReplaceMap(image, 1 - PaintOptions.SurfaceOptions.Elevation.Transparency)
-                    End Using
-                Catch ex As Exception
-                    System.Diagnostics.Trace.TraceWarning(ex.Message)
-                End Try
-                If lastMapOnly Then
-                    CompleteRedraw(buildClock)
-                    Return
-                End If
-            End If
         Else
             oSurvey = Survey
             iRedrawCount = 1
             bFirstComposition = True
         End If
-        Call pClearViewport()
-
-        Call oCaves.Clear()
-        Call oCavesHotSpots.Clear()
-        Call oPlots.Clear()
-        oSelectors = Nothing
-        Call oModels.Clear()
-
-        bModelOutline = False
-        bModelOutlineDisabled = False
-        Call oModelOutline.Clear()
-
-        oSurfaceModel = Nothing
-        Call oSurfaces.Clear()
-        Call oSurfacesHotSpots.Clear()
-
+        If rebuild Then
+            pClearViewport()
+            oCaves.Clear()
+            oCavesHotSpots.Clear()
+            oPlots.Clear()
+            oSelectors = Nothing
+            oModels.Clear()
+            oCmCaves.Clear()
+            bModelOutline = False
+            bModelOutlineDisabled = False
+            oModelOutline.Clear()
+            oSurfaceModel = Nothing
+            oSurfaces.Clear()
+            oSurfacesHotSpots.Clear()
+            lastUpdate = "scene"
+        Else
+            StopNavigation()
+            lastUpdate = layers.ToString().Replace(", ", vbCrLf & "            ")
+        End If
+        sceneOptions = PaintOptions
+        sceneCave = Selection.CurrentCave
+        sceneBranch = Selection.CurrentBranch
+        bSceneReady = False
         Dim source As New System.Threading.CancellationTokenSource()
         Dim token = source.Token
         oSceneLoad = source
@@ -855,19 +1040,16 @@ Friend Class cHolosViewer
         Try
             RaiseEvent OnInvalidate(Me, EventArgs.Empty)
             If token.IsCancellationRequested Then Return
-            If oSurvey.Properties.Origin <> "" Then
+            If Not rebuild Then
+                If (layers And caveLayers) <> 0 Then pRefreshCaves(PaintOptions, Selection, layers)
+                If token.IsCancellationRequested Then Return
+                If (layers And surfaceLayers) <> 0 Then pRefreshSurface(PaintOptions, layers)
+                If token.IsCancellationRequested Then Return
+                If (layers And chunkLayers) <> 0 Then success = Await pRefreshChunks(PaintOptions, Selection, layers, token)
+            ElseIf oSurvey.Properties.Origin <> "" Then
                 Dim oList As List(Of ModelVisual3D) = New List(Of ModelVisual3D)
                 If PaintOptions.DrawPlot OrElse PaintOptions.DrawModel OrElse PaintOptions.DrawChunks Then
-                    'how do this with linked survey...the options is taken from this survey...add a parameter to use linked survey settings...
-                    Dim iThreeDModelMode As cProperties.ThreeDModelModeEnum = oSurvey.Properties.ThreeDModelMode
-                    If iThreeDModelMode > cProperties.ThreeDModelModeEnum.Simple AndAlso (PaintOptions.DrawLRUD OrElse PaintOptions.DrawModel) Then
-                        Call pCalculateSubData(oSurvey, iThreeDModelMode)
-                        If PaintOptions.DrawLinkedSurveys Then
-                            For Each oLinkedSurvey As cSurveyPC.cSurvey.cSurvey In oSurvey.LinkedSurveys.GetSelected("design.3d").Select(Function(oItem) oItem.LinkedSurvey).ToList
-                                Call pCalculateSubData(oLinkedSurvey, iThreeDModelMode)
-                            Next
-                        End If
-                    End If
+                    If PaintOptions.DrawLRUD OrElse PaintOptions.DrawModel Then pCalculateModelData(PaintOptions)
                     If PaintOptions.DrawChunks Then Call pSetChunkQuality(PaintOptions, Selection, chunks)
                     Call pCaves(PaintOptions, Selection)
                     If token.IsCancellationRequested Then Return
@@ -936,6 +1118,7 @@ Friend Class cHolosViewer
         If token.IsCancellationRequested Then Return
         bSceneReady = success
         If success Then
+            changedChunks.Clear()
             CompleteRedraw(buildClock)
             If bAutomaticQuality AndAlso objLods.Count > 0 Then textureDelay.Start()
         Else
@@ -1098,10 +1281,10 @@ Friend Class cHolosViewer
     End Function
 
     Private Function pChunk(Chunk As cItemChunk3D, PaintOptions As cOptions3D) As ModelVisual3D
-        Dim oChunkModel As Model3DGroup = Chunk.GetModel(PaintOptions, Chunk.DisplayLimit)
+        Return New ModelVisual3D With {.Transform = pChunkTransform(Chunk, PaintOptions), .Content = Chunk.GetModel(PaintOptions, Chunk.DisplayLimit)}
+    End Function
 
-        Dim oChunkGroup As ModelVisual3D = New ModelVisual3D
-
+    Private Function pChunkTransform(Chunk As cItemChunk3D, PaintOptions As cOptions3D) As Transform3DGroup
         Dim dHeightScale As Double = PaintOptions.SurfaceOptions.Elevation.AltitudeAmplification
 
         Dim oResultTransformGroup As Transform3DGroup = New Transform3DGroup()
@@ -1227,10 +1410,7 @@ Friend Class cHolosViewer
         '    Call oModelPointTransformGroup.Children.Add(New RotateTransform3D(New Media.Media3D.AxisAngleRotation3D(New Media.Media3D.Vector3D(0, 0, 1), sAngle1 - sAngle2)))
         'End If
 
-        oChunkGroup.Transform = oResultTransformGroup
-        oChunkGroup.Content = oChunkModel
-
-        Return oChunkGroup
+        Return oResultTransformGroup
     End Function
 
     'Public Sub Import(Optional Filename As String = "")
@@ -1760,7 +1940,16 @@ Friend Class cHolosViewer
         End Sub
     End Class
 
-    Private Sub pCaves(ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection)
+    Private Sub pCaves(ByVal PaintOptions As cOptions3D, Selection As Helper.Editor.cIEditDesignSelection, Optional layers As InvalidateType = InvalidateType.All)
+        Dim drawPlot = PaintOptions.DrawPlot AndAlso (layers And InvalidateType.Plot) <> 0
+        Dim drawStations = PaintOptions.DrawPlot AndAlso (layers And InvalidateType.Stations) <> 0
+        Dim drawModel = PaintOptions.DrawModel AndAlso (layers And InvalidateType.ModelMode) <> 0
+        If Not (drawPlot OrElse drawStations OrElse drawModel) Then Return
+        If drawModel Then
+            oCmCaves.Clear()
+            oModels.Clear()
+        End If
+        If (drawPlot OrElse drawStations) AndAlso oSelectors Is Nothing Then oSelectors = New ModelVisual3D
         Dim dHeightScale As Double = PaintOptions.SurfaceOptions.Elevation.AltitudeAmplification
         Dim iMinSize As Integer = 1
 
@@ -1783,8 +1972,6 @@ Friend Class cHolosViewer
         End If
         Call oSurveys.Add(oSurvey)
 
-        Call oCmCaves.Clear()
-        Call oModels.Clear()
         For Each oCurrentSurvey As cSurveyPC.cSurvey.cSurvey In oSurveys
             Dim bIsThisSurvey As Boolean = oCurrentSurvey Is oSurvey
 
@@ -1806,93 +1993,90 @@ Friend Class cHolosViewer
             End If
             Dim oPoints As Dictionary(Of String, List(Of Point3D)) = Get3DPoints(oCurrentSurvey, PaintOptions, sOriginX, sOriginY, sOriginZ, dHeightScale)
 
-            Dim oDrawingObject As cOptionsDrawingObjects = PaintOptions.DrawingObjects
-            Dim oShotByColor As Dictionary(Of Color, List(Of cSurvey.cSegment)) = New Dictionary(Of Color, List(Of cSurvey.cSegment))()
-            Dim oSplayShotByColor As Dictionary(Of Color, List(Of cSurvey.cSegment)) = New Dictionary(Of Color, List(Of cSurvey.cSegment))()
-            For Each oCaveInfo As cSurvey.cCaveInfo In oCurrentSurvey.Properties.CaveInfos.GetWithEmpty.Values
-                For Each oCaveInfoBranch As cSurvey.cCaveInfoBranch In oCaveInfo.Branches.GetAllBranchesWithEmpty.Values
-                    For Each oShot As cSurvey.cSegment In oCaveInfoBranch.GetSegments
-                        If modDesign.GetIfSegmentMustBeDrawedByCaveAndBranch(PaintOptions, oShot, Selection.CurrentCave, Selection.CurrentBranch) Then
-                            If oShot.IsValid AndAlso Not oShot.IsSelfDefined Then
-                                Dim bVisible As Boolean = True
-                                If oShot.Splay Then
-                                    bVisible = PaintOptions.DrawSplay
-                                End If
-                                If oShot.Surface Then
-                                    bVisible = (PaintOptions.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Surface) = cOptionsDesign.DrawSegmentsOptionsEnum.Surface
-                                End If
-                                If oShot.Duplicate Then
-                                    bVisible = (PaintOptions.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate) = cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate
-                                End If
-                                If bVisible Then
-                                    Dim oColor As Drawing.Color
-                                    Dim oCaveColor As Color
+            Dim oTransparentMaterial As New EmissiveMaterial(Media.Brushes.Transparent)
+            If drawPlot Then
+                Dim oDrawingObject As cOptionsDrawingObjects = PaintOptions.DrawingObjects
+                Dim oShotByColor As Dictionary(Of Color, List(Of cSurvey.cSegment)) = New Dictionary(Of Color, List(Of cSurvey.cSegment))()
+                Dim oSplayShotByColor As Dictionary(Of Color, List(Of cSurvey.cSegment)) = New Dictionary(Of Color, List(Of cSurvey.cSegment))()
+                For Each oCaveInfo As cSurvey.cCaveInfo In oCurrentSurvey.Properties.CaveInfos.GetWithEmpty.Values
+                    For Each oCaveInfoBranch As cSurvey.cCaveInfoBranch In oCaveInfo.Branches.GetAllBranchesWithEmpty.Values
+                        For Each oShot As cSurvey.cSegment In oCaveInfoBranch.GetSegments
+                            If modDesign.GetIfSegmentMustBeDrawedByCaveAndBranch(PaintOptions, oShot, Selection.CurrentCave, Selection.CurrentBranch) Then
+                                If oShot.IsValid AndAlso Not oShot.IsSelfDefined Then
+                                    Dim bVisible As Boolean = True
                                     If oShot.Splay Then
-                                        If oShot.Data.SegmentColor = Color.Transparent Then
-                                            Select Case PaintOptions.CenterlineColorMode
-                                                Case cOptionsDesign.CenterlineColorModeEnum.CavesAndBranches
-                                                    oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot, oDrawingObject.PenColor)
-                                                Case cOptionsDesign.CenterlineColorModeEnum.OnlyCaves
-                                                    oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot.Cave, "", oDrawingObject.PenColor)
-                                                Case cOptionsDesign.CenterlineColorModeEnum.ExtendStart
-                                                    oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetOriginColor(oShot, oDrawingObject.PenColor)
-                                            End Select
-                                            oColor = modPaint.LightColor(oCaveColor, 0.3)
-                                        Else
-                                            oColor = modPaint.LightColor(oShot.Data.SegmentColor, 0.3)
-                                        End If
-                                        If PaintOptions.CenterlineColorGray Then
-                                            oColor = modPaint.GrayColor(oColor)
-                                        End If
+                                        bVisible = PaintOptions.DrawSplay
+                                    End If
+                                    If oShot.Surface Then
+                                        bVisible = (PaintOptions.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Surface) = cOptionsDesign.DrawSegmentsOptionsEnum.Surface
+                                    End If
+                                    If oShot.Duplicate Then
+                                        bVisible = (PaintOptions.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate) = cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate
+                                    End If
+                                    If bVisible Then
+                                        Dim oColor As Drawing.Color
+                                        Dim oCaveColor As Color
+                                        If oShot.Splay Then
+                                            If oShot.Data.SegmentColor = Color.Transparent Then
+                                                Select Case PaintOptions.CenterlineColorMode
+                                                    Case cOptionsDesign.CenterlineColorModeEnum.CavesAndBranches
+                                                        oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot, oDrawingObject.PenColor)
+                                                    Case cOptionsDesign.CenterlineColorModeEnum.OnlyCaves
+                                                        oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot.Cave, "", oDrawingObject.PenColor)
+                                                    Case cOptionsDesign.CenterlineColorModeEnum.ExtendStart
+                                                        oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetOriginColor(oShot, oDrawingObject.PenColor)
+                                                End Select
+                                                oColor = modPaint.LightColor(oCaveColor, 0.3)
+                                            Else
+                                                oColor = modPaint.LightColor(oShot.Data.SegmentColor, 0.3)
+                                            End If
+                                            If PaintOptions.CenterlineColorGray Then
+                                                oColor = modPaint.GrayColor(oColor)
+                                            End If
 
-                                        If PaintOptions.DrawSplay AndAlso (PaintOptions.SplayStyle = cOptionsDesign.SplayStyleEnum.PointsAndRays OrElse PaintOptions.SplayStyle = cOptionsDesign.SplayStyleEnum.Rays) Then
-                                            oColor = modPaint.LightColor(oColor, 0.3)
-                                            If oSplayShotByColor.ContainsKey(oColor) Then
-                                                Dim oShots As List(Of cSurvey.cSegment) = oSplayShotByColor(oColor)
+                                            If PaintOptions.DrawSplay AndAlso (PaintOptions.SplayStyle = cOptionsDesign.SplayStyleEnum.PointsAndRays OrElse PaintOptions.SplayStyle = cOptionsDesign.SplayStyleEnum.Rays) Then
+                                                oColor = modPaint.LightColor(oColor, 0.3)
+                                                If oSplayShotByColor.ContainsKey(oColor) Then
+                                                    Dim oShots As List(Of cSurvey.cSegment) = oSplayShotByColor(oColor)
+                                                    If Not oShots.Contains(oShot) Then oShots.Add(oShot)
+                                                Else
+                                                    Dim oShots As List(Of cSurvey.cSegment) = New List(Of cSurvey.cSegment)
+                                                    Call oShots.Add(oShot)
+                                                    Call oSplayShotByColor.Add(oColor, oShots)
+                                                End If
+                                            End If
+                                        Else
+                                            If oShot.Data.SegmentColor = Color.Transparent Then
+                                                Select Case PaintOptions.CenterlineColorMode
+                                                    Case 0
+                                                        oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot, oDrawingObject.PenColor)
+                                                    Case 1
+                                                        oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot.Cave, "", oDrawingObject.PenColor)
+                                                End Select
+                                                oColor = modPaint.DarkColor(oCaveColor, 0.2)
+                                            Else
+                                                oColor = modPaint.DarkColor(oShot.Data.SegmentColor, 0.2)
+                                            End If
+                                            'End If
+                                            If PaintOptions.CenterlineColorGray Then
+                                                oColor = modPaint.GrayColor(oColor)
+                                            End If
+
+                                            If oShotByColor.ContainsKey(oColor) Then
+                                                Dim oShots As List(Of cSurvey.cSegment) = oShotByColor(oColor)
                                                 If Not oShots.Contains(oShot) Then oShots.Add(oShot)
                                             Else
                                                 Dim oShots As List(Of cSurvey.cSegment) = New List(Of cSurvey.cSegment)
                                                 Call oShots.Add(oShot)
-                                                Call oSplayShotByColor.Add(oColor, oShots)
+                                                Call oShotByColor.Add(oColor, oShots)
                                             End If
-                                        End If
-                                    Else
-                                        If oShot.Data.SegmentColor = Color.Transparent Then
-                                            Select Case PaintOptions.CenterlineColorMode
-                                                Case 0
-                                                    oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot, oDrawingObject.PenColor)
-                                                Case 1
-                                                    oCaveColor = oCurrentSurvey.Properties.CaveInfos.GetColor(oShot.Cave, "", oDrawingObject.PenColor)
-                                            End Select
-                                            oColor = modPaint.DarkColor(oCaveColor, 0.2)
-                                        Else
-                                            oColor = modPaint.DarkColor(oShot.Data.SegmentColor, 0.2)
-                                        End If
-                                        'End If
-                                        If PaintOptions.CenterlineColorGray Then
-                                            oColor = modPaint.GrayColor(oColor)
-                                        End If
-
-                                        If oShotByColor.ContainsKey(oColor) Then
-                                            Dim oShots As List(Of cSurvey.cSegment) = oShotByColor(oColor)
-                                            If Not oShots.Contains(oShot) Then oShots.Add(oShot)
-                                        Else
-                                            Dim oShots As List(Of cSurvey.cSegment) = New List(Of cSurvey.cSegment)
-                                            Call oShots.Add(oShot)
-                                            Call oShotByColor.Add(oColor, oShots)
                                         End If
                                     End If
                                 End If
                             End If
-                        End If
+                        Next
                     Next
                 Next
-            Next
-
-            If PaintOptions.DrawPlot Then
-                oSelectors = New ModelVisual3D
-                Dim oTransparentMaterial As EmissiveMaterial = New EmissiveMaterial(Media.Brushes.Transparent)
-
                 Dim iIndex As Integer = 0
                 Dim iCount As Integer = oShotByColor.Sum(Function(item) item.Value.Count)
                 Call oSurvey.RaiseOnProgressEvent("3dmodel", cSurvey.cSurvey.OnProgressEventArgs.ProgressActionEnum.Begin, GetLocalizedString("holos.progressbegin1"), 0, cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.Image3D Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowPercentage Or cSurvey.cSurvey.OnProgressEventArgs.ProgressOptionsEnum.ShowProgressWindow)
@@ -2078,6 +2262,8 @@ Friend Class cHolosViewer
                     End If
                 End If
 
+            End If
+            If drawStations Then
                 Dim oStationLabelList As List(Of HelixToolkit.Wpf.BillboardTextItem) = New List(Of HelixToolkit.Wpf.BillboardTextItem)
 
                 'create a list of stations to draw...
@@ -2180,7 +2366,7 @@ Friend Class cHolosViewer
                 If oStationPoints.Points.Count > 0 Then Call oCaves.Add(oStationPoints)
             End If
 
-            If PaintOptions.DrawModel Then
+            If drawModel Then
                 Dim oStationToPiketDict = New Dictionary(Of String, Integer)
                 'If bIsThisSurvey Then
                 Dim cmCave As DNetCMCave = New DNetCMCave
@@ -2396,7 +2582,7 @@ Friend Class cHolosViewer
 
         Next
 
-        If PaintOptions.DrawModel Then
+        If drawModel Then
             If (PaintOptions.DrawModelMode = RenderMode.SM_OUTLINE) Then
                 bModelOutline = True
                 Call pCavesOutline()
@@ -2653,7 +2839,6 @@ Friend Class cHolosViewer
     Private WithEvents motionDelay As New System.Windows.Threading.DispatcherTimer With {.Interval = TimeSpan.FromMilliseconds(220)}
     Private ReadOnly objLods As New Dictionary(Of cItemChunk3D, ObjNavigation)
     Private objPreviews As Integer
-    Private lastMapOnly As Boolean
     Private terrainPreview As Boolean
     Private measuring As Boolean
     Private ReadOnly frameClock As New System.Diagnostics.Stopwatch()
@@ -2714,7 +2899,7 @@ Friend Class cHolosViewer
                         $"Culled      {objLods.Values.Where(Function(item) item.IsCulled).Count(),10}" & vbCrLf &
                         $"Max side px {sTextureSize,10}" & vbCrLf &
                         $"Tex MiB ~   {textureMiB,10:F1}" & vbCrLf &
-                        "Update      " & If(lastMapOnly, "       map", "     scene") & vbCrLf &
+                        "Update      " & lastUpdate & vbCrLf &
                         "Terrain     " & If(oSurfaceModel Is Nothing, "         -", If(terrainPreview, "   preview", "      full"))
     End Sub
 
@@ -2865,14 +3050,9 @@ Friend Class cHolosViewer
     Friend Sub DeleteChunk(Chunk As cItemChunk3D)
         If oSceneLoad IsNot Nothing Then Invalidate(InvalidateType.Chunks)
         pCancelTextureUpdate()
-        Dim oModel As ModelVisual3D = Nothing
-        If Not oChunks.TryGetValue(Chunk, oModel) Then Return
         EndMotion()
-        If oAll IsNot Nothing Then oAll.Children.Remove(oModel)
-        oHotSpots.Remove(oModel)
-        objLods.Remove(Chunk)
-        oChunks.Remove(Chunk)
-        geometryDirty = True
+        changedChunks.Remove(Chunk)
+        If oChunks.ContainsKey(Chunk) Then pDetachChunk(Chunk)
     End Sub
 
     Public Sub New()

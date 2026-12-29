@@ -83,6 +83,38 @@ namespace HelixToolkit.Wpf.cSurveySpecialized
             return true;
         }
 
+        public bool ChangeOpacity(double opacity)
+        {
+            // Share the bitmap and both meshes. Only replace the frozen material.
+            var source = fullModel.Material as DiffuseMaterial;
+            var group = fullModel.Material as MaterialGroup;
+            if (group != null)
+                foreach (var child in group.Children)
+                    if (child is DiffuseMaterial) { source = (DiffuseMaterial)child; break; }
+            if (source == null || source.Brush == null) return false;
+            var image = source.Brush as ImageBrush;
+            Brush brush = image == null ? source.Brush.CloneCurrentValue() : new ImageBrush(image.ImageSource)
+            {
+                Stretch = image.Stretch, TileMode = image.TileMode, Transform = image.Transform,
+                RelativeTransform = image.RelativeTransform, Viewbox = image.Viewbox, Viewport = image.Viewport,
+                ViewboxUnits = image.ViewboxUnits, ViewportUnits = image.ViewportUnits,
+                AlignmentX = image.AlignmentX, AlignmentY = image.AlignmentY
+            };
+            brush.Opacity = opacity;
+            Material replacement = new DiffuseMaterial(brush) { Color = source.Color, AmbientColor = source.AmbientColor };
+            if (group != null)
+            {
+                var copy = new MaterialGroup();
+                foreach (var child in group.Children) copy.Children.Add(child == source ? replacement : child);
+                replacement = copy;
+            }
+            if (replacement.CanFreeze) replacement.Freeze();
+            oTerrainModel.Texture.Material = replacement;
+            fullModel.Material = fullModel.BackMaterial = replacement;
+            if (preview != null) preview.Material = preview.BackMaterial = replacement;
+            return true;
+        }
+
         public void UpdateTexture()
         {
             GeometryModel3D oModel = fullModel;

@@ -185,7 +185,7 @@ Public Class cDesignSurfaceControl
     Private Sub grdViewSurfaceLayers_CellValueChanged(sender As Object, e As CellValueChangedEventArgs) Handles grdViewSurfaceLayers.CellValueChanged
         If e.Column Is colLayerVisible Then
             If TypeOf MyBase.Design Is cDesign3D Then
-                Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.SurfaceModel))
+                Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.SurfaceTexture))
             Else
                 Call MyBase.DrawInvalidate()
             End If
@@ -259,7 +259,7 @@ Public Class cDesignSurfaceControl
         If Not DisabledObjectProperty() Then
             DirectCast(MyBase.Options, cOptions3D).SurfaceOptions.Elevation.Transparency = trkTransparency.Value / 255
             Call MyBase.PropertyChanged("3DTransparency")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.SurfaceModel))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.SurfaceOpacity))
         End If
     End Sub
 

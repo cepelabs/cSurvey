@@ -137,6 +137,8 @@ Friend Class cItemChunk3DPropertyControl
                     .Station2.TrigPoint = Item.Survey.TrigPoints(oModelEdit.Station2)
                     .Station2.Point = oModelEdit.Point2
                 End With
+                Call MyBase.PropertyChanged("ChunkTransform")
+                Call MyBase.MapInvalidate()
             End If
         End Using
     End Sub

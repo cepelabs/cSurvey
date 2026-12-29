@@ -17,7 +17,9 @@ Public Class cDesign3DModelControl
 
         pnlDesignPlot.Enabled = Me.Options.DrawPlot
         chkDesignPlotShowSegment.Checked = Me.Options.DrawSegments
+        chkDesignPlotShowSegmentDuplicate.Checked = (Me.Options.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate) <> 0
         chkDesignPlotShowSegmentDuplicate.Enabled = Me.Options.DrawSegments
+        chkDesignPlotShowSegmentSurface.Checked = (Me.Options.DrawSegmentsOptions And cOptionsDesign.DrawSegmentsOptionsEnum.Surface) <> 0
         chkDesignPlotShowSegmentSurface.Enabled = Me.Options.DrawSegments
 
         chkDesignPlotShowLRUD.Checked = Me.Options.DrawLRUD
@@ -39,7 +41,8 @@ Public Class cDesign3DModelControl
         pnlModel.Enabled = chkShowModel.Checked
         cboModelMode.SelectedIndex = Me.Options.DrawModelMode - 1
         cboModelColoringMode.SelectedIndex = Me.Options.DrawModelColoringMode
-        chkModelColorGray.Checked = Me.Options.CenterlineColorGray
+        chkModelColorGray.Checked = Me.Options.ModelColorGray
+        chkDesignPlotColorGray.Checked = Me.Options.CenterlineColorGray
 
         chkShowChunks.Checked = Me.Options.DrawChunks
         pnlChunk.Enabled = chkShowChunks.Checked
@@ -59,7 +62,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty() Then
             Me.Options.ShowPointText = chkDesignPlotShowTrigpointText.Checked
             Call MyBase.PropertyChanged("3DPlotShowTrigpointText")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Stations))
         End If
     End Sub
 
@@ -67,7 +70,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty() Then
             Me.Options.DrawPoints = chkDesignPlotShowTrigpoint.Checked
             Call MyBase.PropertyChanged("3DPlotShowTrigpoint")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Stations))
         End If
     End Sub
 
@@ -75,7 +78,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty() Then
             Me.Options.ShowSplayText = chkDesignPlotShowSplayLabel.Checked
             Call MyBase.PropertyChanged("3DPlotShowSplayLabel")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Stations))
         End If
     End Sub
 
@@ -84,7 +87,7 @@ Public Class cDesign3DModelControl
             Me.Options.DrawLRUD = chkDesignPlotShowLRUD.Checked
             cboDesignPlotSegmentsPaintStyle.Enabled = Me.Options.DrawSegments And chkDesignPlotShowLRUD.Checked
             Call MyBase.PropertyChanged("3DPlotShowLRUD")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
         End If
     End Sub
 
@@ -94,13 +97,13 @@ Public Class cDesign3DModelControl
             chkDesignPlotShowSegmentDuplicate.Enabled = Me.Options.DrawSegments
             chkDesignPlotShowSegmentSurface.Enabled = Me.Options.DrawSegments
             Call MyBase.PropertyChanged("3DPlotShowSegment")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
         End If
     End Sub
 
     Private Sub chkDesignPlotShowSurface_CheckedChanged(sender As Object, e As EventArgs) Handles chkDesignPlotShowSegmentSurface.CheckedChanged
         If Not DisabledObjectProperty() Then
-            Me.Options.DrawSegmentsOptions = Me.Options.DrawSegmentsOptions Or If(chkDesignPlotShowSegmentSurface.Checked, cOptionsDesign.DrawSegmentsOptionsEnum.Surface, Not cOptionsDesign.DrawSegmentsOptionsEnum.Surface)
+            Me.Options.DrawSegmentsOptions = If(chkDesignPlotShowSegmentSurface.Checked, Me.Options.DrawSegmentsOptions Or cOptionsDesign.DrawSegmentsOptionsEnum.Surface, Me.Options.DrawSegmentsOptions And Not cOptionsDesign.DrawSegmentsOptionsEnum.Surface)
             Call MyBase.PropertyChanged("3DPlotShowSegmentSurface")
             Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
         End If
@@ -108,7 +111,7 @@ Public Class cDesign3DModelControl
 
     Private Sub chkDesignPlotShowSegmentDuplicate_CheckedChanged(sender As Object, e As EventArgs) Handles chkDesignPlotShowSegmentDuplicate.CheckedChanged
         If Not DisabledObjectProperty() Then
-            Me.Options.DrawSegmentsOptions = Me.Options.DrawSegmentsOptions Or If(chkDesignPlotShowSegmentDuplicate.Checked, cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate, Not cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate)
+            Me.Options.DrawSegmentsOptions = If(chkDesignPlotShowSegmentDuplicate.Checked, Me.Options.DrawSegmentsOptions Or cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate, Me.Options.DrawSegmentsOptions And Not cOptionsDesign.DrawSegmentsOptionsEnum.Duplicate)
             Call MyBase.PropertyChanged("3DPlotShowSegmentDuplicate")
             Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
         End If
@@ -119,7 +122,7 @@ Public Class cDesign3DModelControl
             Me.Options.DrawStyle = cboDesignPlotSegmentsPaintStyle.SelectedIndex
             Call Me.Options.DrawingObjects.Rebind()
             Call MyBase.PropertyChanged("3DPlotSegmentsPaintStyle")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
         End If
     End Sub
 
@@ -144,7 +147,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty() Then
             Me.Options.CenterlineColorMode = cboDesignPlotColorMode.SelectedIndex
             Call MyBase.PropertyChanged("3DPlotColorMode")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
         End If
     End Sub
 
@@ -152,7 +155,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty() Then
             Me.Options.CenterlineColorGray = chkDesignPlotColorGray.Checked
             Call MyBase.PropertyChanged("3DPlotColorGray")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
         End If
     End Sub
 
@@ -196,7 +199,7 @@ Public Class cDesign3DModelControl
             cboDesignPlotSplayStyle.Enabled = bEnabled
             chkDesignPlotShowSplayLabel.Enabled = bEnabled
             Call MyBase.PropertyChanged("3DModelShowSplay")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.ModelMode))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
         End If
     End Sub
 
@@ -248,7 +251,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty AndAlso cboChunkTextureQuality.SelectedIndex >= 0 Then
             Me.Options.ChunkTextureQuality = cboChunkTextureQuality.SelectedIndex
             Call MyBase.PropertyChanged("ChunkTextureQuality")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.ChunkTextures))
         End If
     End Sub
 
@@ -257,7 +260,7 @@ Public Class cDesign3DModelControl
             Me.Options.ChunkLod = chkChunkLod.Checked
             Call pUpdateChunkControls()
             Call MyBase.PropertyChanged("ChunkLod")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.ChunkNavigation))
         End If
     End Sub
 
@@ -265,7 +268,7 @@ Public Class cDesign3DModelControl
         If Not DisabledObjectProperty Then
             Me.Options.ChunkPlain = chkChunkPlain.Checked
             Call MyBase.PropertyChanged("ChunkPlain")
-            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Chunks))
+            Call MyBase.DrawInvalidate(New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.ChunkNavigation))
         End If
     End Sub
 End Class

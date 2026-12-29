@@ -15843,7 +15843,10 @@ Friend Class frmMain2
 
     Private Sub pSurvey3DForceRedraw()
         Call oMousePointer.Push(Cursors.WaitCursor)
-        If oSurvey.Invalidated Then Call pSurveyCalculate(True)
+        If oSurvey.Invalidated Then
+            Call pSurveyCalculate(True)
+            If bHolos Then oHolos.Invalidate()
+        End If
         If bHolos Then Call oHolos.Redraw(oSurvey, DirectCast(oCurrentOptions, cOptions3D), o3DTools)
         Call oMousePointer.Pop()
     End Sub
@@ -16150,7 +16153,15 @@ Friend Class frmMain2
     Private Sub ObjectProperty_OnMapInvalidate(Sender As Object, e As EventArgs)
         If oCurrentDesign IsNot Nothing Then
             If oCurrentDesign.Type = cIDesign.cDesignTypeEnum.ThreeDModel Then
-                If bHolos Then Call oHolos.Invalidate()
+                If bHolos Then
+                    Dim control = TryCast(Sender, cItemPropertyControl)
+                    Dim chunk = If(control Is Nothing, Nothing, TryCast(control.Item, cItemChunk3D))
+                    If chunk IsNot Nothing Then
+                        oHolos.InvalidateChunk(chunk)
+                    Else
+                        oHolos.Invalidate()
+                    End If
+                End If
             Else
                 Call pMapInvalidate()
             End If
@@ -20162,7 +20173,7 @@ Friend Class frmMain2
             If oCurrentOptions.DrawLRUD <> chkViewShowLRUD.Checked Then
                 oCurrentOptions.DrawLRUD = chkViewShowLRUD.Checked
                 Call pObjectPropertyLoad()
-                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
             End If
         End If
     End Sub
@@ -20172,7 +20183,7 @@ Friend Class frmMain2
             If oCurrentOptions.DrawSegments <> chkViewShowShots.Checked Then
                 oCurrentOptions.DrawSegments = chkViewShowShots.Checked
                 Call pObjectPropertyLoad()
-                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Plot))
             End If
         End If
     End Sub
@@ -20182,7 +20193,7 @@ Friend Class frmMain2
             If oCurrentOptions.DrawPoints <> chkViewShowStation.Checked Then
                 oCurrentOptions.DrawPoints = chkViewShowStation.Checked
                 Call pObjectPropertyLoad()
-                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Stations))
             End If
         End If
     End Sub
@@ -20192,7 +20203,7 @@ Friend Class frmMain2
             If oCurrentOptions.ShowPointText <> chkViewShowStationLabel.Checked Then
                 oCurrentOptions.ShowPointText = chkViewShowStationLabel.Checked
                 Call pObjectPropertyLoad()
-                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Caves))
+                Call ObjectProperty_OnDrawInvalidate(sender, New cHolosViewer.cDrawInvalidateEventArgs(cHolosViewer.InvalidateType.Stations))
             End If
         End If
     End Sub
